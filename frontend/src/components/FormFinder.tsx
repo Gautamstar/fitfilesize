@@ -9,7 +9,7 @@
 
 import { useId, useRef, useState } from 'react'
 import { findPages } from '../lib/findPages'
-import { pageSizeLabel, type LandingPage } from '../lib/landing'
+import { pageHref, pageSizeLabel, type LandingPage } from '../lib/landing'
 
 function label(page: LandingPage): string {
   return page.title ?? page.linkLabel ?? page.heading
@@ -50,7 +50,7 @@ export function FormFinder() {
         aria-describedby={`${listId}-count`}
         onChange={(e) => setQuery(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' && matches[0]) window.location.assign(`/${matches[0].slug}`)
+          if (e.key === 'Enter' && matches[0]) window.location.assign(pageHref(matches[0]))
           if (e.key === 'ArrowDown' && matches.length > 0) {
             e.preventDefault()
             move(-1, 1)
@@ -69,7 +69,7 @@ export function FormFinder() {
               {matches.map((page, i) => (
                 <li key={page.slug}>
                   <a
-                    href={`/${page.slug}`}
+                    href={pageHref(page)}
                     onKeyDown={(e) => {
                       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
                         e.preventDefault()

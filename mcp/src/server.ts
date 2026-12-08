@@ -34,7 +34,7 @@ function size(bytes: number): string {
 }
 
 function describeForm(f: Form): string {
-  return `${f.id}: ${f.name}. ${f.requirements.join(', ')}. Rules from ${f.source} (checked ${f.checked}); page ${f.page}`
+  return `${f.id}: ${f.name}. ${f.requirements.join(', ')}. Rules from ${f.source} (checked ${f.checked})${f.page ? `; page ${f.page}` : ''}`
 }
 
 const expandHome = (p: string) => (p === '~' || p.startsWith('~/') ? homedir() + p.slice(1) : p)

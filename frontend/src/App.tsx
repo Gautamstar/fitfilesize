@@ -30,7 +30,15 @@ import { useProgressStream } from './hooks/useProgressStream'
 import { analyzeJob, deleteJob, getJob, startCompress, uploadFile } from './lib/api'
 import { fileProblem, readImageSize } from './lib/fileCheck'
 import { describeSource, isAcceptedFile } from './lib/format'
-import { keepUnits, pageForPath, pageMinBytes, pageResize, pageTargetBytes } from './lib/landing'
+import {
+  keepUnits,
+  pageForPath,
+  pageMinBytes,
+  pageResize,
+  pageTargetBytes,
+  retiredFormFor,
+  type LandingPage,
+} from './lib/landing'
 import { needsOriginal, shrinkForUpload, type Shrunk } from './lib/shrink'
 import type { MediaKind, Resize } from './types/api'
 
@@ -85,7 +93,12 @@ interface AppProps {
 
 function App({ path }: AppProps) {
   // Set on a search landing page such as /compress-pdf-to-200kb.
-  const landing = pageForPath(path)
+  const pathPage = pageForPath(path)
+  // A form whose page was retired, picked in the form search: the home page
+  // with ?form=slug. Read after hydration, since the pre-rendered home page
+  // cannot know the query.
+  const [preset, setPreset] = useState<LandingPage | undefined>(undefined)
+  const landing = pathPage ?? preset
   // A form page's own rules: exact pixels and a minimum size, besides its limit.
   const formResize = useMemo(() => (landing ? pageResize(landing) : null), [landing])
   const formMin = landing ? pageMinBytes(landing) : null
@@ -127,6 +140,17 @@ function App({ path }: AppProps) {
   // searched for it) or a chip they clicked. The home page's 1 MB default is
   // only a suggestion, so it gets no head-start run.
   const [limitChosen, setLimitChosen] = useState(landing !== undefined)
+
+  // The URL is outside React; its preset applies once, as if the form had a page.
+  useEffect(() => {
+    if (pathPage) return
+    const form = retiredFormFor(window.location.search)
+    if (!form) return
+    setPreset(form)
+    setLimit(pageTargetBytes(form))
+    setLimitChosen(true)
+    setResize(pageResize(form))
+  }, [pathPage])
 
   const streaming = phase === 'progress' || phase === 'result'
   const stream = useProgressStream(job?.jobId ?? null, streaming)
@@ -539,7 +563,7 @@ function App({ path }: AppProps) {
 
         {/* Pitch belongs on a fresh page only. Once a file is in flight the
             page should be about that file. */}
-        {phase === 'drop' ? <Landing page={landing} /> : null}
+        {phase === 'drop' ? <Landing page={pathPage} /> : null}
       </main>
 
       <footer className="site-foot">

@@ -81,7 +81,8 @@ async function main() {
       console.log('indexnow: no page changed')
       return
     }
-    const late = await waitForDeploy(pages)
+    // A retired page has nothing to wait for: it is sent so engines see its 404.
+    const late = await waitForDeploy(pages.filter((p) => !p.retired))
     if (late.length > 0) console.log(`indexnow: still old after 15 min: ${late.map((p) => p.slug).join(', ')}`)
     urls = pages.map((p) => `${SITE}/${p.slug}`)
   }

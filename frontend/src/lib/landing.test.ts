@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { presetToSlider, sliderToBytes } from './format'
 import {
   LANDING_PAGES,
+  RETIRED_FORMS,
+  pageHref,
+  retiredFormFor,
   keepUnits,
   pageForPath,
   pageMinBytes,
@@ -107,17 +110,28 @@ describe('landing page guides', () => {
 })
 
 describe('pages in search', () => {
-  // A new site with dozens of similar pages was mostly left out of Google's
-  // index, so only a small set is offered to search; the rest stay reachable.
-  it('offers only a small set of pages to search engines', () => {
-    const indexed = LANDING_PAGES.filter((p) => !p.noindex)
-    expect(indexed.length).toBeGreaterThan(0)
-    expect(indexed.length).toBeLessThanOrEqual(20)
+  // The site was visible in search with the pages it had in late September;
+  // the batches added in October were followed by it dropping out. Those are
+  // retired: no page, no sitemap entry, a plain 404. Their presets remain.
+  it('keeps only the September pages, all offered to search', () => {
+    expect(LANDING_PAGES).toHaveLength(37)
+    expect(LANDING_PAGES.filter((p) => p.noindex)).toEqual([])
   })
 
-  it('keeps pages left out of search reachable by their address', () => {
-    for (const page of LANDING_PAGES.filter((p) => p.noindex)) {
-      expect(pageForPath(`/${page.slug}`), page.slug).toBe(page)
+  it('gives a retired form no page, but keeps its preset', () => {
+    expect(RETIRED_FORMS.length).toBeGreaterThan(0)
+    for (const form of RETIRED_FORMS) {
+      expect(pageForPath(`/${form.slug}`), form.slug).toBeUndefined()
+      expect(pageHref(form)).toBe(`/?form=${form.slug}`)
+      expect(retiredFormFor(`?form=${form.slug}`)).toBe(form)
+    }
+    expect(retiredFormFor('?form=ibps-photo')).toBeUndefined()
+    expect(pageHref(pageForPath('ibps-photo')!)).toBe('/ibps-photo')
+  })
+
+  it('never links a live page to a retired one', () => {
+    for (const page of LANDING_PAGES) {
+      for (const p of relatedLinks(page).pages) expect(p.retired, `${page.slug} -> ${p.slug}`).toBeFalsy()
     }
   })
 })
@@ -141,8 +155,8 @@ describe('relatedLinks', () => {
   const slugs = (slug: string) => relatedLinks(pageForPath(slug)).pages.map((p) => p.slug)
 
   it('lists the other pages for the same organisation', () => {
-    expect(relatedLinks(pageForPath('upsc-photo')).title).toBe('More for UPSC')
-    expect(slugs('upsc-photo')).toEqual(['upsc-signature', 'upsc-documents-pdf'])
+    expect(relatedLinks(pageForPath('ibps-photo')).title).toBe('More for IBPS')
+    expect(slugs('ibps-photo')).toEqual(['ibps-signature'])
   })
 
   it('gives a page without siblings the sizes either side of it', () => {

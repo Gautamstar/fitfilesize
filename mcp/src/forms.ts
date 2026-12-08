@@ -19,7 +19,7 @@ export interface Form {
   height?: number
   source: string
   checked: string
-  page: string
+  page?: string
 }
 
 export const FORMS_URL = 'https://fitfilesize.com/forms.json'

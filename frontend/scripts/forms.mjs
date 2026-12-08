@@ -19,6 +19,6 @@ export function formsFromPages(pages, siteUrl) {
       ...(p.pixels ? { width: p.pixels.width, height: p.pixels.height } : {}),
       source: p.source.url,
       checked: p.source.checked,
-      page: `${siteUrl}/${p.slug}`,
+      ...(p.retired ? {} : { page: `${siteUrl}/${p.slug}` }),
     }))
 }
