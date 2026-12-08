@@ -1,6 +1,6 @@
 /** Finding a form or size page by name, for the search on the home page. */
 
-import { LANDING_PAGES, type LandingPage } from './landing'
+import { SEARCHABLE, type LandingPage } from './landing'
 
 const MAX_MATCHES = 6
 
@@ -11,7 +11,7 @@ function searchText(page: LandingPage): string {
     .toLowerCase()
 }
 
-const INDEX = LANDING_PAGES.map((page) => ({ page, text: searchText(page) }))
+const INDEX = SEARCHABLE.map((page) => ({ page, text: searchText(page) }))
 
 /** Pages whose name holds every word typed, forms first. */
 export function findPages(query: string): LandingPage[] {

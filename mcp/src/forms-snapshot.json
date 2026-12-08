@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-19",
+  "updated": "2026-12-07",
   "forms": [
     {
       "id": "us-visa-photo-ds160",
@@ -57,8 +57,7 @@
       ],
       "limit_bytes": 300000,
       "source": "https://www.eoibogota.gov.in/content/Guidelines-for-uploading-of-ICAO-photograph-signature-and-Documents-which-are-mandatory-at-applicants-level_1.pdf",
-      "checked": "2026-10-18",
-      "page": "https://fitfilesize.com/passport-seva-embassy-documents-pdf"
+      "checked": "2026-10-18"
     },
     {
       "id": "ibps-photo",
@@ -206,8 +205,7 @@
       "width": 709,
       "height": 236,
       "source": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_chsl_2026.pdf",
-      "checked": "2026-10-18",
-      "page": "https://fitfilesize.com/ssc-signature"
+      "checked": "2026-10-18"
     },
     {
       "id": "upsc-photo",
@@ -220,8 +218,7 @@
       "limit_bytes": 200000,
       "min_bytes": 20480,
       "source": "https://upsconline.nic.in/caf/assets/PDF/instruction-photo-signature-upload-upsc.pdf",
-      "checked": "2026-10-18",
-      "page": "https://fitfilesize.com/upsc-photo"
+      "checked": "2026-10-18"
     },
     {
       "id": "upsc-signature",
@@ -237,8 +234,7 @@
       "width": 450,
       "height": 500,
       "source": "https://upsconline.nic.in/caf/assets/PDF/instruction-photo-signature-upload-upsc.pdf",
-      "checked": "2026-10-18",
-      "page": "https://fitfilesize.com/upsc-signature"
+      "checked": "2026-10-18"
     },
     {
       "id": "upsc-documents-pdf",
@@ -250,8 +246,7 @@
       ],
       "limit_bytes": 300000,
       "source": "https://upsconline.nic.in/caf/assets/PDF/Instructions%20for%20uploading%20documents-new-2.pdf",
-      "checked": "2026-10-18",
-      "page": "https://fitfilesize.com/upsc-documents-pdf"
+      "checked": "2026-10-18"
     },
     {
       "id": "tnpsc-photo",
@@ -267,8 +262,7 @@
       "width": 130,
       "height": 170,
       "source": "https://www.tnpsc.gov.in/static_pdf/document/instructions-to-candidates_2025.pdf",
-      "checked": "2026-10-18",
-      "page": "https://fitfilesize.com/tnpsc-photo"
+      "checked": "2026-10-18"
     },
     {
       "id": "tnpsc-signature",
@@ -284,8 +278,7 @@
       "width": 230,
       "height": 75,
       "source": "https://www.tnpsc.gov.in/static_pdf/document/instructions-to-candidates_2025.pdf",
-      "checked": "2026-10-18",
-      "page": "https://fitfilesize.com/tnpsc-signature"
+      "checked": "2026-10-18"
     },
     {
       "id": "tnpsc-certificates-pdf",
@@ -297,8 +290,7 @@
       ],
       "limit_bytes": 200000,
       "source": "https://www.tnpsc.gov.in/static_pdf/document/instructions-to-candidates_2025.pdf",
-      "checked": "2026-10-19",
-      "page": "https://fitfilesize.com/tnpsc-certificates-pdf"
+      "checked": "2026-10-19"
     },
     {
       "id": "uppsc-photo",
@@ -313,8 +305,7 @@
       "width": 394,
       "height": 472,
       "source": "https://uppsc.up.nic.in/CMS/OTR_DOC/OTR_PHOTO_INSTRUCTION.pdf",
-      "checked": "2026-10-18",
-      "page": "https://fitfilesize.com/uppsc-photo"
+      "checked": "2026-10-18"
     },
     {
       "id": "uppsc-signature",
@@ -329,8 +320,7 @@
       "width": 472,
       "height": 236,
       "source": "https://uppsc.up.nic.in/CMS/OTR_DOC/OTR_PHOTO_INSTRUCTION.pdf",
-      "checked": "2026-10-18",
-      "page": "https://fitfilesize.com/uppsc-signature"
+      "checked": "2026-10-18"
     },
     {
       "id": "bpsc-signature",
@@ -344,8 +334,7 @@
       "width": 200,
       "height": 300,
       "source": "https://bpsconline.bihar.gov.in/downloads/User_Manual.pdf",
-      "checked": "2026-10-19",
-      "page": "https://fitfilesize.com/bpsc-signature"
+      "checked": "2026-10-19"
     },
     {
       "id": "kerala-psc-photo",
@@ -360,8 +349,7 @@
       "width": 150,
       "height": 200,
       "source": "https://www.keralapsc.gov.in/sites/default/files/inline-files/photo_0.pdf",
-      "checked": "2026-10-19",
-      "page": "https://fitfilesize.com/kerala-psc-photo"
+      "checked": "2026-10-19"
     },
     {
       "id": "kerala-psc-signature",
@@ -376,8 +364,7 @@
       "width": 150,
       "height": 100,
       "source": "https://www.keralapsc.gov.in/sites/default/files/inline-files/otr.pdf",
-      "checked": "2026-10-19",
-      "page": "https://fitfilesize.com/kerala-psc-signature"
+      "checked": "2026-10-19"
     },
     {
       "id": "appsc-photo",
@@ -390,8 +377,7 @@
       ],
       "limit_bytes": 50000,
       "source": "https://otpr-psc.ap.gov.in/OTPRForms/OneTimeProfileRegistration_Form.aspx",
-      "checked": "2026-10-19",
-      "page": "https://fitfilesize.com/appsc-photo"
+      "checked": "2026-10-19"
     },
     {
       "id": "appsc-signature",
@@ -404,8 +390,7 @@
       ],
       "limit_bytes": 30000,
       "source": "https://otpr-psc.ap.gov.in/OTPRForms/OneTimeProfileRegistration_Form.aspx",
-      "checked": "2026-10-19",
-      "page": "https://fitfilesize.com/appsc-signature"
+      "checked": "2026-10-19"
     },
     {
       "id": "tgpsc-photo",
@@ -418,8 +403,7 @@
       "limit_bytes": 200000,
       "min_bytes": 102400,
       "source": "https://websitenew.tgpsc.gov.in/preview/RElSRUNUUkVDUlVJVE1FTlROT1RJL05PVElGTi1BRUUtQ0lWSUwtUm5CMjAyNjA2MDIxNjI5NTYucGRmr95v17a0y2d8i13v",
-      "checked": "2026-10-19",
-      "page": "https://fitfilesize.com/tgpsc-photo"
+      "checked": "2026-10-19"
     },
     {
       "id": "tgpsc-signature",
@@ -432,8 +416,7 @@
       "limit_bytes": 30000,
       "min_bytes": 20480,
       "source": "https://websitenew.tgpsc.gov.in/preview/RElSRUNUUkVDUlVJVE1FTlROT1RJL05PVElGTi1BRUUtQ0lWSUwtUm5CMjAyNjA2MDIxNjI5NTYucGRmr95v17a0y2d8i13v",
-      "checked": "2026-10-19",
-      "page": "https://fitfilesize.com/tgpsc-signature"
+      "checked": "2026-10-19"
     },
     {
       "id": "hppsc-photo",
@@ -448,8 +431,7 @@
       "width": 110,
       "height": 140,
       "source": "https://hppsc.hp.gov.in/Home/FAQs",
-      "checked": "2026-10-19",
-      "page": "https://fitfilesize.com/hppsc-photo"
+      "checked": "2026-10-19"
     },
     {
       "id": "hppsc-signature",
@@ -464,8 +446,7 @@
       "width": 140,
       "height": 110,
       "source": "https://hppsc.hp.gov.in/Home/FAQs",
-      "checked": "2026-10-19",
-      "page": "https://fitfilesize.com/hppsc-signature"
+      "checked": "2026-10-19"
     },
     {
       "id": "apsc-photo",
@@ -477,8 +458,7 @@
       "limit_bytes": 200000,
       "min_bytes": 51200,
       "source": "https://apsc.nic.in/advt_2025/Advt_No_05_2025_JE_PWRD_22012025.pdf",
-      "checked": "2026-10-19",
-      "page": "https://fitfilesize.com/apsc-photo"
+      "checked": "2026-10-19"
     },
     {
       "id": "apsc-signature",
@@ -490,8 +470,7 @@
       "limit_bytes": 200000,
       "min_bytes": 51200,
       "source": "https://apsc.nic.in/advt_2025/Advt_No_05_2025_JE_PWRD_22012025.pdf",
-      "checked": "2026-10-19",
-      "page": "https://fitfilesize.com/apsc-signature"
+      "checked": "2026-10-19"
     },
     {
       "id": "neet-photo",
@@ -504,8 +483,7 @@
       "limit_bytes": 200000,
       "min_bytes": 10240,
       "source": "https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2026/02/202602231394640855.pdf",
-      "checked": "2026-10-07",
-      "page": "https://fitfilesize.com/neet-photo"
+      "checked": "2026-10-07"
     },
     {
       "id": "neet-signature",
@@ -518,8 +496,7 @@
       "limit_bytes": 100000,
       "min_bytes": 10240,
       "source": "https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2026/02/202602231394640855.pdf",
-      "checked": "2026-10-07",
-      "page": "https://fitfilesize.com/neet-signature"
+      "checked": "2026-10-07"
     },
     {
       "id": "neet-certificate-pdf",
@@ -531,8 +508,7 @@
       ],
       "limit_bytes": 300000,
       "source": "https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2026/02/202602231394640855.pdf",
-      "checked": "2026-10-07",
-      "page": "https://fitfilesize.com/neet-certificate-pdf"
+      "checked": "2026-10-07"
     },
     {
       "id": "jee-main-photo",
@@ -545,8 +521,7 @@
       "limit_bytes": 200000,
       "min_bytes": 10240,
       "source": "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2025/11/202511021649722475.pdf",
-      "checked": "2026-10-07",
-      "page": "https://fitfilesize.com/jee-main-photo"
+      "checked": "2026-10-07"
     },
     {
       "id": "jee-main-signature",
@@ -559,8 +534,7 @@
       "limit_bytes": 100000,
       "min_bytes": 10240,
       "source": "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2025/11/202511021649722475.pdf",
-      "checked": "2026-10-07",
-      "page": "https://fitfilesize.com/jee-main-signature"
+      "checked": "2026-10-07"
     },
     {
       "id": "gate-photo",
@@ -576,8 +550,7 @@
       "width": 350,
       "height": 450,
       "source": "https://gate2027ib.iitm.ac.in/GATE2027-IB.pdf",
-      "checked": "2026-10-07",
-      "page": "https://fitfilesize.com/gate-photo"
+      "checked": "2026-10-07"
     },
     {
       "id": "gate-signature",
@@ -593,8 +566,7 @@
       "width": 480,
       "height": 160,
       "source": "https://gate2027ib.iitm.ac.in/GATE2027-IB.pdf",
-      "checked": "2026-10-07",
-      "page": "https://fitfilesize.com/gate-signature"
+      "checked": "2026-10-07"
     },
     {
       "id": "cuet-photo",
@@ -607,8 +579,7 @@
       "limit_bytes": 200000,
       "min_bytes": 10240,
       "source": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2026/01/202601031633478370.pdf",
-      "checked": "2026-10-07",
-      "page": "https://fitfilesize.com/cuet-photo"
+      "checked": "2026-10-07"
     },
     {
       "id": "cuet-signature",
@@ -621,8 +592,7 @@
       "limit_bytes": 50000,
       "min_bytes": 10240,
       "source": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2026/01/202601031633478370.pdf",
-      "checked": "2026-10-07",
-      "page": "https://fitfilesize.com/cuet-signature"
+      "checked": "2026-10-07"
     },
     {
       "id": "ircc-document-pdf",
@@ -650,8 +620,7 @@
       "width": 128,
       "height": 128,
       "source": "https://support.discord.com/hc/en-us/articles/360041139231-How-to-Add-Emojis-on-Discord",
-      "checked": "2026-10-08",
-      "page": "https://fitfilesize.com/discord-emoji-gif"
+      "checked": "2026-10-08"
     },
     {
       "id": "discord-banner-gif",
@@ -666,8 +635,7 @@
       "width": 680,
       "height": 240,
       "source": "https://support.discord.com/hc/en-us/articles/4403147417623-Custom-Profiles",
-      "checked": "2026-10-08",
-      "page": "https://fitfilesize.com/discord-banner-gif"
+      "checked": "2026-10-08"
     },
     {
       "id": "compress-gif-for-discord",
@@ -679,8 +647,7 @@
       ],
       "limit_bytes": 20000000,
       "source": "https://support.discord.com/hc/en-us/articles/25444343291031-File-Attachments-FAQ",
-      "checked": "2026-10-08",
-      "page": "https://fitfilesize.com/compress-gif-for-discord"
+      "checked": "2026-10-08"
     }
   ]
 }

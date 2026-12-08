@@ -27,9 +27,12 @@ const ssrDir = join(root, 'dist-ssr')
 const env = loadEnv('production', root, 'VITE_')
 const siteUrl = (env.VITE_SITE_URL ?? '').trim().replace(/\/+$/, '')
 
-const { updated, pages, faq } = JSON.parse(
+const { updated, pages: allPages, faq } = JSON.parse(
   readFileSync(join(root, 'src/lib/landing-pages.json'), 'utf8'),
 )
+// A retired page gets no HTML, so its address is a plain 404, and no sitemap,
+// 404-page or llms.txt entry. Its form still goes into forms.json.
+const pages = allPages.filter((p) => !p.retired)
 const base = readFileSync(join(dist, 'index.html'), 'utf8')
 const siteName =
   base.match(/<meta\s+name="application-name"\s+content="([^"]*)"/)?.[1] ?? 'FitFileSize'
@@ -207,7 +210,7 @@ if (existsSync(llmsPath)) {
 // (fitfilesize-mcp) so a new form page reaches it without a new release.
 writeFileSync(
   join(dist, 'forms.json'),
-  `${JSON.stringify({ updated, forms: formsFromPages(pages, siteUrl || 'https://fitfilesize.com') }, null, 2)}\n`,
+  `${JSON.stringify({ updated, forms: formsFromPages(allPages, siteUrl || 'https://fitfilesize.com') }, null, 2)}\n`,
 )
 
 // The SSR bundle is only a build tool; nothing serves it.

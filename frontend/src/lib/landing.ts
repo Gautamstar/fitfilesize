@@ -42,6 +42,12 @@ export interface LandingPage {
    * works for anyone who follows a link to it.
    */
   noindex?: boolean
+  /**
+   * No page at all: the address answers 404 and nothing links to it. The
+   * form's preset stays, in the home page's form search (/?form=slug) and in
+   * forms.json, so the rules can still be used.
+   */
+  retired?: boolean
   description: string
   blurb: string
   /**
@@ -62,7 +68,24 @@ export interface FaqItem {
   a: string
 }
 
-export const LANDING_PAGES = data.pages as LandingPage[]
+const ALL_PAGES = data.pages as LandingPage[]
+/** Pages with their own address. */
+export const LANDING_PAGES = ALL_PAGES.filter((p) => !p.retired)
+/** Forms whose page was taken down; their presets remain. */
+export const RETIRED_FORMS = ALL_PAGES.filter((p) => p.retired)
+/** Every page and retired form, for the form search. */
+export const SEARCHABLE = ALL_PAGES
+
+/** Where a page or retired form opens: its own address, or the home page with its preset. */
+export function pageHref(page: LandingPage): string {
+  return page.retired ? `/?form=${page.slug}` : `/${page.slug}`
+}
+
+/** The retired form a home page address asks for (?form=slug), if any. */
+export function retiredFormFor(search: string): LandingPage | undefined {
+  const slug = new URLSearchParams(search).get('form')
+  return slug ? RETIRED_FORMS.find((p) => p.slug === slug) : undefined
+}
 export const FAQ: FaqItem[] = data.faq
 
 /** The questions a page shows: its own when it has them, else the shared ones. */
