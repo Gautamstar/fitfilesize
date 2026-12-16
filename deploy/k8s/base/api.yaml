@@ -53,6 +53,15 @@ spec:
           ports:
             - name: http
               containerPort: 8000
+            # Prometheus (metrics scraper) HTTP server started when
+            # FITPDF_METRICS_PORT is set in app.env. Declared here so an
+            # in-cluster scraper can discover the port by name ("metrics").
+            # The api Service below does NOT list this port on purpose: the
+            # Cloudflare Tunnel forwards only port 8000 from that Service, so
+            # keeping 9100 off the Service ensures /metrics cannot be reached
+            # from the internet.
+            - name: metrics
+              containerPort: 9100
           envFrom:
             - configMapRef:
                 name: app-config

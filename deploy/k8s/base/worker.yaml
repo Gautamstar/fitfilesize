@@ -57,6 +57,14 @@ spec:
         - name: worker
           image: fitfilesize-api
           command: ["python", "-m", "fitpdf.web.worker"]
+          ports:
+            # Prometheus (metrics scraper) HTTP server run by the RQ parent
+            # process when FITPDF_METRICS_PORT is set in app.env. Workers have
+            # no Kubernetes Service at all, and the api Service never exposes
+            # port 9100, so only an in-cluster scraper connecting directly to
+            # the pod IP can read /metrics.
+            - name: metrics
+              containerPort: 9100
           envFrom:
             - configMapRef:
                 name: app-config
