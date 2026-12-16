@@ -1,0 +1,207 @@
+// Grafana Alloy configuration for FitFileSize metrics.
+//
+// Two pipelines feed one remote_write (HTTP push) destination:
+//   1. App pods in namespace "fitfilesize" exposing a container port named
+//      "metrics" (port 9100 on api and worker).
+//   2. The node kubelet's cAdvisor (container resource usage) endpoint on
+//      port 10250, scraped directly over HTTPS with the cluster CA.
+//
+// Both pipelines filter hard before remote_write so the active series count
+// stays tiny against Grafana Cloud's free-tier limit (10,000 active series at
+// 1 DPM, or data point per minute). At a 30 s scrape interval (2 DPM per
+// series), the effective ceiling is 5,000 active series; FitFileSize uses
+// only a few hundred, while 30 s still gives 10 points per 5-minute rate()
+// window and catches short compression spikes and KEDA scaling events.
+
+// ---------------------------------------------------------------------------
+// 1. App pod discovery, scraping, and filtering
+// ---------------------------------------------------------------------------
+
+discovery.kubernetes "app_pods" {
+	role = "pod"
+
+	namespaces {
+		names = ["fitfilesize"]
+	}
+}
+
+discovery.relabel "app_pods" {
+	targets = discovery.kubernetes.app_pods.targets
+
+	// Keep only containers that declare a port named "metrics" (port 9100 on
+	// api and worker). Redis and other ports (like FastAPI on 8000) are ignored.
+	rule {
+		source_labels = ["__meta_kubernetes_pod_container_port_name"]
+		regex         = "metrics"
+		action        = "keep"
+	}
+
+	// Exclude cloudflared in prod: deploy/k8s/overlays/prod/cloudflared.yaml
+	// also names its internal probe port "metrics" (port 2000), and cloudflared
+	// metrics are not part of the FitFileSize contract.
+	rule {
+		source_labels = ["__meta_kubernetes_pod_label_app"]
+		regex         = "cloudflared"
+		action        = "drop"
+	}
+
+	// Skip exited pods so completed or failed pods do not linger as targets.
+	rule {
+		source_labels = ["__meta_kubernetes_pod_phase"]
+		regex         = "Succeeded|Failed"
+		action        = "drop"
+	}
+
+	// Copy Kubernetes metadata onto every scraped series so PromQL (Prometheus
+	// Query Language) queries in the dashboard can filter and group by them.
+	rule {
+		source_labels = ["__meta_kubernetes_namespace"]
+		target_label  = "namespace"
+	}
+
+	rule {
+		source_labels = ["__meta_kubernetes_pod_name"]
+		target_label  = "pod"
+	}
+
+	rule {
+		source_labels = ["__meta_kubernetes_pod_label_app"]
+		target_label  = "app"
+	}
+
+	rule {
+		source_labels = ["__meta_kubernetes_pod_container_name"]
+		target_label  = "container"
+	}
+}
+
+prometheus.scrape "app_pods" {
+	targets         = discovery.relabel.app_pods.output
+	job_name        = "fitfilesize-app"
+	scrape_interval = "30s"
+	scrape_timeout  = "10s"
+	forward_to      = [prometheus.relabel.app_metrics.receiver]
+}
+
+prometheus.relabel "app_metrics" {
+	forward_to = [prometheus.remote_write.metrics.receiver]
+
+	// Keep only FitFileSize contract metrics (fitpdf_*) and Alloy's synthetic
+	// "up" series (used by the dashboard to count live worker replicas). This
+	// drops Python prometheus_client's default process_*/python_gc_* metrics
+	// and Alloy's scrape_* metadata series.
+	rule {
+		source_labels = ["__name__"]
+		regex         = "fitpdf_.*|up"
+		action        = "keep"
+	}
+
+	// Python's prometheus_client emits a *_created gauge for every counter and
+	// histogram; nothing in the dashboard reads it, so drop it to save series.
+	rule {
+		source_labels = ["__name__"]
+		regex         = ".*_created"
+		action        = "drop"
+	}
+}
+
+// ---------------------------------------------------------------------------
+// 2. Kubelet cAdvisor discovery, scraping, and filtering
+// ---------------------------------------------------------------------------
+
+discovery.kubernetes "nodes" {
+	role = "node"
+}
+
+discovery.relabel "cadvisor" {
+	targets = discovery.kubernetes.nodes.targets
+
+	// Scrape the kubelet directly over HTTPS on port 10250 (which
+	// discovery.kubernetes puts in __address__ as <node-internal-ip>:10250).
+	// Direct scraping keeps ~500 KB of raw cAdvisor text per scrape off the
+	// Kubernetes API server and needs only nodes/metrics RBAC instead of the
+	// broader nodes/proxy permission.
+	rule {
+		target_label = "__scheme__"
+		replacement  = "https"
+	}
+
+	rule {
+		target_label = "__metrics_path__"
+		replacement  = "/metrics/cadvisor"
+	}
+
+	rule {
+		source_labels = ["__meta_kubernetes_node_name"]
+		target_label  = "node"
+	}
+}
+
+prometheus.scrape "cadvisor" {
+	targets         = discovery.relabel.cadvisor.output
+	job_name        = "cadvisor"
+	scrape_interval = "30s"
+	scrape_timeout  = "10s"
+
+	// Authenticate to the kubelet using the ServiceAccount token and verify the
+	// kubelet's serving certificate against the cluster CA (k3s signs the
+	// kubelet certificate with the cluster CA and includes the node's InternalIP).
+	bearer_token_file = "/var/run/secrets/kubernetes.io/serviceaccount/token"
+
+	tls_config {
+		ca_file = "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
+	}
+
+	forward_to = [prometheus.relabel.cadvisor_metrics.receiver]
+}
+
+prometheus.relabel "cadvisor_metrics" {
+	forward_to = [prometheus.remote_write.metrics.receiver]
+
+	// Keep only the two container resource metrics in the contract. This drops
+	// ~1,800 other raw cgroup lines per scrape as well as cAdvisor's scrape_*.
+	rule {
+		source_labels = ["__name__"]
+		regex         = "container_memory_working_set_bytes|container_cpu_usage_seconds_total"
+		action        = "keep"
+	}
+
+	// Keep only our app, its autoscaler, and the monitoring stack itself.
+	rule {
+		source_labels = ["namespace"]
+		regex         = "fitfilesize|keda|monitoring"
+		action        = "keep"
+	}
+
+	// Drop pod-level cgroup aggregates (container="") and Kubernetes pause
+	// containers (container="POD") so summing by pod does not double-count.
+	rule {
+		source_labels = ["container"]
+		regex         = "|POD"
+		action        = "drop"
+	}
+
+	// Drop long container hash and image labels that the dashboard never queries.
+	rule {
+		regex  = "id|image|name"
+		action = "labeldrop"
+	}
+}
+
+// ---------------------------------------------------------------------------
+// 3. Remote write destination (env vars injected from a Kubernetes Secret)
+// ---------------------------------------------------------------------------
+
+// Reading the URL and basic_auth credentials from environment variables via
+// sys.env lets the exact same config.alloy work in overlays/local (pointing
+// at the in-cluster Prometheus receiver) and overlays/prod (Grafana Cloud).
+prometheus.remote_write "metrics" {
+	endpoint {
+		url = sys.env("REMOTE_WRITE_URL")
+
+		basic_auth {
+			username = sys.env("REMOTE_WRITE_USERNAME")
+			password = sys.env("REMOTE_WRITE_PASSWORD")
+		}
+	}
+}

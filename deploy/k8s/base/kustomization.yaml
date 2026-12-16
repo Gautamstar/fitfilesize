@@ -1,0 +1,46 @@
+# The parts of FitFileSize's backend that are the same everywhere: the API,
+# the workers and their autoscaler, Redis, their settings and their volumes.
+# The overlays add what differs: overlays/local swaps in a locally built
+# image and localhost origins; overlays/prod adds the Cloudflare Tunnel and
+# the GHCR image.
+#
+#   kubectl apply -k deploy/k8s/overlays/local
+#   kubectl kustomize deploy/k8s/overlays/prod     # print without applying
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Everything lives in one namespace, so one command shows the whole app
+# (kubectl -n fitfilesize get all) and one deletes it.
+namespace: fitfilesize
+
+resources:
+  - namespace.yaml
+  - volumes.yaml
+  - redis.yaml
+  - api.yaml
+  - worker.yaml
+  # Needs KEDA installed in the cluster first; see the file for the command.
+  - worker-scaledobject.yaml
+
+# Every object gets these labels, so "everything that is FitFileSize" is one
+# selector. Kept off the selectors themselves (includeSelectors: false),
+# because a Deployment's selector cannot change after creation.
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: fitfilesize
+    includeSelectors: false
+
+# The plain settings (app.env) become a ConfigMap named
+# "app-config-<hash of its contents>", and kustomize rewrites every reference
+# to match. Changing a value changes the name, so the pod template changes and
+# the pods roll onto the new settings. With a fixed name, the ConfigMap would
+# update in place and running pods would keep the old values until something
+# else restarted them.
+configMapGenerator:
+  - name: app-config
+    envs:
+      - app.env
+
+# The API and worker containers say "image: fitfilesize-api". That name is a
+# placeholder: each overlay's "images:" block says which registry and tag it
+# really means, so the base never hard-codes a version.

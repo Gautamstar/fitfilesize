@@ -1,0 +1,88 @@
+# Redis: the job queue (RQ) and job state. Same flags as docker-compose.yml.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+spec:
+  replicas: 1
+  # Recreate, not the default RollingUpdate: two Redis pods side by side would
+  # be two separate, empty queues, and the API could talk to either.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: redis
+  template:
+    metadata:
+      labels:
+        app: redis
+    spec:
+      # Redis never talks to the Kubernetes API, so it gets no credentials
+      # for it (see api.yaml for the longer note).
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        # The official image starts as root only to chown its data directory,
+        # then drops to the "redis" user (uid 999, group 1000 in the Alpine
+        # image). Nothing is saved here, so start as that user directly and
+        # skip the root step. Compose ran it with only no-new-privileges;
+        # this is stricter.
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          # Jobs live minutes; nothing here needs to survive a restart. No RDB
+          # snapshots (--save ""), no append-only file, and a hard 200 MB cap
+          # that refuses new writes (noeviction) instead of silently dropping
+          # queued jobs to make room.
+          args: ["redis-server", "--save", "", "--appendonly", "no",
+                 "--maxmemory", "200mb", "--maxmemory-policy", "noeviction"]
+          ports:
+            - name: redis
+              containerPort: 6379
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            # requests: what the scheduler sets aside for the pod.
+            # limits: the hard cap; past it the kernel kills the process (OOM).
+            # 256Mi matches mem_limit in Compose, above maxmemory's 200 MB to
+            # leave room for Redis's own overhead.
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          # Restart Redis when it stops answering, as watchdog.sh did when
+          # /health reported "redis": false. Checked here, on Redis itself,
+          # so a Redis problem restarts Redis and leaves the API alone.
+          livenessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            periodSeconds: 5
+            timeoutSeconds: 3
+---
+# A stable name and address for Redis. ClusterIP (the default) is reachable
+# only from inside the cluster; nothing outside can reach Redis.
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+spec:
+  selector:
+    app: redis
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: redis

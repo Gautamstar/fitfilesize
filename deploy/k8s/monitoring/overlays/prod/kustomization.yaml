@@ -1,0 +1,35 @@
+# Production monitoring on the VPS: Grafana Alloy only, remote-writing to
+# Grafana Cloud (free tier: 10,000 active series at 1 data point per minute).
+# Kept separate from deploy/k8s/overlays/prod so app deploys never restart
+# Alloy and monitoring changes never touch FitFileSize pods.
+#
+# Prerequisites on the server before the first apply:
+#   1. The "fitfilesize" namespace must already exist (created by
+#      deploy/k8s/overlays/prod), because base/rbac.yaml puts Alloy's
+#      pod-discovery Role in that namespace.
+#   2. Create the "monitoring" namespace and the "grafana-cloud" Secret by
+#      hand on the server (never commit real values to this repo):
+#
+#        kubectl create namespace monitoring --dry-run=client -o yaml | kubectl apply -f -
+#        kubectl -n monitoring create secret generic grafana-cloud \
+#          --from-literal=url='<remote write URL>' \
+#          --from-literal=username='<instance ID>' \
+#          --from-literal=password='<access policy token with metrics:write>'
+#
+#      Where each value comes from in the Grafana Cloud portal:
+#        - url:      Your stack > Prometheus > Details > "Send metrics"
+#                    (Remote Write Endpoint URL, ending in /api/prom/push)
+#        - username: Same page, "Username / Instance ID" (numeric ID)
+#        - password: Your stack > Access Policies > create an Access Policy
+#                    with ONLY the "metrics:write" scope, then create a token
+#                    under it so a leaked token can push metrics and nothing
+#                    else
+#
+# Apply and inspect:
+#   kubectl kustomize deploy/k8s/monitoring/overlays/prod   # print without applying
+#   kubectl apply -k deploy/k8s/monitoring/overlays/prod
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base

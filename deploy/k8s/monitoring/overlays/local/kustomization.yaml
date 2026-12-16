@@ -1,0 +1,36 @@
+# Local monitoring stack on k3d: Grafana Alloy plus a minimal in-cluster
+# Prometheus configured as a remote_write receiver, so every scrape, relabel,
+# and filter rule can be verified locally without a Grafana Cloud account.
+#
+# Prerequisite: the "fitfilesize" namespace must already exist (created by
+# deploy/k8s/overlays/local) so the pod-discovery Role in base/rbac.yaml can
+# be created in it.
+#
+#   kubectl apply -k deploy/k8s/monitoring/overlays/local
+#   kubectl -n monitoring port-forward svc/prometheus 9090:9090
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+  - prometheus.yaml
+
+# Empty scrape config so local Prometheus stores only Alloy's remote_write
+# series and does not inflate active series counts by scraping itself.
+configMapGenerator:
+  - name: prometheus-config
+    namespace: monitoring
+    files:
+      - prometheus.yml
+
+# Local-only placeholder Secret matching the "grafana-cloud" Secret name that
+# base/alloy.yaml reads. Local Prometheus has no authentication enabled and
+# ignores the basic_auth header, so the exact same config.alloy works in both
+# local and prod. Never put real Grafana Cloud credentials in this file.
+secretGenerator:
+  - name: grafana-cloud
+    namespace: monitoring
+    literals:
+      - url=http://prometheus.monitoring.svc:9090/api/v1/write
+      - username=local
+      - password=local

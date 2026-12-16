@@ -1,0 +1,41 @@
+# Production on the VPS: the base plus the Cloudflare Tunnel, running the
+# image CI pushed to GHCR (GitHub's container registry).
+#
+# The deploy timer sets the tag to the commit being deployed, then applies:
+#
+#   kustomize edit set image fitfilesize-api=ghcr.io/gautamstar/fitfilesize:<sha>
+#   kubectl apply -k deploy/k8s/overlays/prod
+#
+# Before the first apply, three things must exist on the server:
+#   - the tunnel token Secret (created by hand, never committed; see
+#     cloudflared.yaml)
+#   - the GHCR pull Secret (also by hand; see ghcr-pull.yaml)
+#   - KEDA, or the worker autoscaler in the base cannot be created (see
+#     base/worker-scaledobject.yaml for the pinned install command)
+#
+# Two protections live in the k3s install, not in these manifests, so k3s
+# must be installed with them (the runbook does this):
+#   --disable traefik                  no ingress controller; the tunnel is the way in
+#   --kubelet-arg=pod-max-pids=256     the pids_limit from Compose, per pod
+# Without the second flag the manifests still apply, but a fork bomb in a
+# Ghostscript run could exhaust the host's process table.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+  - cloudflared.yaml
+
+# Tagged by commit SHA so every deploy names exactly one build, and a rollback
+# is "apply the previous SHA". The tag below is a placeholder the deploy
+# script overwrites.
+images:
+  - name: fitfilesize-api
+    newName: ghcr.io/gautamstar/fitfilesize
+    newTag: replace-with-commit-sha
+
+# The image is private: the API and worker pull it with the ghcr-pull
+# Secret (see ghcr-pull.yaml for how it is created). A patch merges these
+# fields into the base Deployments of the same name.
+patches:
+  - path: ghcr-pull.yaml

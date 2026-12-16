@@ -1,0 +1,42 @@
+# The two named volumes from docker-compose.yml, as PersistentVolumeClaims
+# (PVCs: a pod's request for storage that outlives the pod).
+#
+# k3s ships the "local-path" provisioner: each claim becomes a plain directory
+# on the node's disk (/var/lib/rancher/k3s/storage/...), much like a Docker
+# named volume under /var/lib/docker/volumes.
+#
+# ReadWriteOnce means "mountable by pods on ONE node", not "by one pod". On
+# this single-node cluster every pod runs on that node, so the API and all
+# workers share "data" read-write, as they share it under Compose. This is
+# the main thing tying the setup to one machine: a second node would need
+# storage that several nodes can mount (ReadWriteMany, such as NFS), or the
+# workers would need to fetch uploads from somewhere other than a disk.
+#
+# local-path does not enforce the size below; it is a statement of intent.
+# The API checks free disk itself before taking an upload (MIN_FREE_BYTES).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data
+spec:
+  # Uploads and results. Temporary: the API's sweeper deletes a job's files
+  # minutes after it finishes, so nothing here needs migrating or backing up.
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: usage
+spec:
+  # The SQLite file of daily upload and download counts (fitpdf.web.usage).
+  # On its own volume because /data is swept and Redis keeps nothing across
+  # a restart. This one IS copied over at cutover, so the counts continue.
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 1Gi
