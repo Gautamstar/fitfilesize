@@ -41,7 +41,7 @@ Three Secrets are created by hand on the server, in step 4 and step 6:
 | Secret | Namespace | Holds | Comes from |
 | --- | --- | --- | --- |
 | `ghcr-pull` | fitfilesize | GitHub token with only `read:packages` | GitHub > Settings > Developer settings > Personal access tokens (classic) |
-| `grafana-cloud` | monitoring | remote-write URL, instance ID, token with only `metrics:write` | Grafana Cloud portal (stack `blackyew3510`) |
+| `grafana-cloud` | monitoring | remote-write URL, instance ID, token with only `metrics:write` | Grafana Cloud portal: your stack > Prometheus > Details, and Access Policies |
 | `cloudflared-tunnel` | fitfilesize | the tunnel token (the `TUNNEL_TOKEN` in `deploy/.env` today) | already on the server |
 
 ---
@@ -119,7 +119,7 @@ Three Secrets are created by hand on the server, in step 4 and step 6:
    ```
 4. **Check the two kubelet settings that matter here:**
    ```sh
-   kubectl get --raw "/api/v1/nodes/$(hostname)/proxy/configz" \
+   kubectl get --raw "/api/v1/nodes/$(kubectl get nodes -o jsonpath='{.items[0].metadata.name}')/proxy/configz" \
      | python3 -m json.tool | grep -iE 'podPidsLimit|swapBehavior|failSwapOn'
    ```
    - `podPidsLimit: 256` must be there.
@@ -136,7 +136,8 @@ Pinned to the version tested locally (see `base/worker-scaledobject.yaml`):
 ```sh
 kubectl apply --server-side \
   -f https://github.com/kedacore/keda/releases/download/v2.21.2/keda-2.21.2.yaml
-kubectl -n keda rollout status deploy/keda-operator --timeout=300s
+# all three (operator, metrics server, admission webhook): step 5 needs the webhook
+kubectl -n keda wait --for=condition=Available deploy --all --timeout=300s
 kubectl top pods -n keda             # ~90 MiB together locally
 ```
 
@@ -158,8 +159,8 @@ unset T
 
 printf 'Grafana Cloud token: '; stty -echo; read -r T; stty echo; echo
 kubectl -n monitoring create secret generic grafana-cloud \
-  --from-literal=url='https://prometheus-prod-32-prod-ca-east-0.grafana.net/api/prom/push' \
-  --from-literal=username='3860041' \
+  --from-literal=url='<Remote Write Endpoint>' \
+  --from-literal=username='<Username / Instance ID>' \
   --from-literal=password="$T"
 unset T
 ```
@@ -200,28 +201,35 @@ ones (pod names differ).
 
 ## 6. Cut over (about a minute of downtime)
 
-1. **Stop the old timers**, so nothing redeploys Compose or restarts its
-   containers halfway through:
-   ```sh
-   sudo systemctl disable --now fitfilesize-autodeploy.timer fitfilesize-watchdog.timer
-   ```
-2. **Stop Compose.** `stop` keeps the containers and volumes for rollback.
-   The workers get their two-minute grace to finish runs in progress.
-   **Downtime starts here.**
-   ```sh
-   docker compose -f deploy/docker-compose.yml --env-file deploy/.env stop
-   ```
-3. **Copy the daily counts** into the new `usage` volume, with the API
-   stopped so SQLite is never written by two processes:
+1. **Stop the k3s API** while Compose still serves visitors, so the counts
+   file can be copied safely in step 3 without adding to the downtime:
    ```sh
    kubectl -n fitfilesize scale deploy/api --replicas=0
    kubectl -n fitfilesize wait --for=delete pod -l app=api --timeout=120s
-   OLD=$(docker volume inspect "$(docker volume ls -q | grep '_usage$')" -f '{{.Mountpoint}}')
+   ```
+2. **Stop the old timers, then Compose.** The timers would otherwise redeploy
+   Compose or restart its containers halfway through. `stop` keeps the
+   containers and volumes for rollback. A worker in the middle of a run gets
+   up to two minutes to finish it, so check `docker compose ... ps` first and
+   pick a moment with nothing running. **Downtime starts here.**
+   ```sh
+   sudo systemctl disable --now fitfilesize-autodeploy.timer fitfilesize-watchdog.timer
+   docker compose -f deploy/docker-compose.yml --env-file deploy/.env stop
+   ```
+3. **Copy the daily counts** into the new `usage` volume. Both paths are
+   looked up and checked before anything is copied: an empty path would
+   otherwise copy to `/usage.db` at the root of the disk.
+   ```sh
+   OLD=$(docker inspect "$(docker compose -f deploy/docker-compose.yml --env-file deploy/.env ps -aq api)" \
+         -f '{{range .Mounts}}{{if eq .Destination "/usage"}}{{.Source}}{{end}}{{end}}')
    NEW=$(kubectl get pv "$(kubectl -n fitfilesize get pvc usage -o jsonpath='{.spec.volumeName}')" \
          -o jsonpath='{.spec.hostPath.path}{.spec.local.path}')
-   echo "from $OLD to $NEW"; sudo ls -l "$OLD" "$NEW"
-   sudo cp -p "$OLD/usage.db" "$NEW/usage.db"
-   sudo chown 10001:10001 "$NEW/usage.db"
+   echo "from '$OLD' to '$NEW'"
+   if sudo test -f "$OLD/usage.db" && sudo test -d "$NEW"; then
+     sudo cp -p "$OLD/usage.db" "$NEW/usage.db" && sudo chown 10001:10001 "$NEW/usage.db" && echo copied
+   else
+     echo "NOT copied: check the two paths above"
+   fi
    kubectl -n fitfilesize scale deploy/api --replicas=1
    kubectl -n fitfilesize rollout status deploy/api --timeout=180s
    ```
@@ -231,9 +239,17 @@ ones (pod names differ).
 4. **(you) Create the tunnel Secret** from the token already in
    `deploy/.env`, without printing it:
    ```sh
-   T=$(sed -n 's/^TUNNEL_TOKEN=//p' deploy/.env)
-   kubectl -n fitfilesize create secret generic cloudflared-tunnel --from-literal=token="$T"
+   # strip optional quotes, as Compose does when it reads .env
+   T=$(sed -n 's/^TUNNEL_TOKEN=//p' deploy/.env | sed "s/^[\"']//; s/[\"']\$//")
+   if [ -n "$T" ]; then
+     kubectl -n fitfilesize delete secret cloudflared-tunnel --ignore-not-found
+     kubectl -n fitfilesize create secret generic cloudflared-tunnel --from-literal=token="$T"
+   else
+     echo "TUNNEL_TOKEN is empty in deploy/.env"
+   fi
    unset T
+   # replicas back to 1 in case a rollback (section 8) set them to 0
+   kubectl -n fitfilesize scale deploy/cloudflared --replicas=1
    kubectl -n fitfilesize rollout restart deploy/cloudflared
    kubectl -n fitfilesize rollout status deploy/cloudflared --timeout=120s
    kubectl -n fitfilesize logs deploy/cloudflared | grep -i 'registered tunnel connection'
@@ -294,6 +310,9 @@ downtime again.
 ```sh
 kubectl -n fitfilesize scale deploy/cloudflared --replicas=0   # stop taking traffic
 sudo systemctl disable --now fitfilesize-k8s-deploy.timer 2>/dev/null
+# note where k3s keeps the counts while kubectl still works (k3s stops next)
+NEW=$(kubectl get pv "$(kubectl -n fitfilesize get pvc usage -o jsonpath='{.spec.volumeName}')" \
+      -o jsonpath='{.spec.hostPath.path}{.spec.local.path}'); echo "k3s counts: $NEW"
 sudo systemctl stop k3s
 sudo /usr/local/bin/k3s-killall.sh          # stops every pod; k3s data stays on disk
 docker compose -f deploy/docker-compose.yml --env-file deploy/.env start
@@ -301,9 +320,9 @@ sudo systemctl enable --now fitfilesize-autodeploy.timer fitfilesize-watchdog.ti
 curl -s https://api.fitfilesize.com/health
 ```
 
-If the counts in k3s's `usage.db` are newer, copy it back the other way
-(step 6.3 with `OLD` and `NEW` swapped, owner `10001:10001` both ways) before
-`docker compose start`. A bad *deploy* (not a bad platform) needs no full
+If the counts in k3s's `usage.db` are newer, copy it back before
+`docker compose start`: find `OLD` as in step 6.3, then
+`sudo cp -p "$NEW/usage.db" "$OLD/usage.db" && sudo chown 10001:10001 "$OLD/usage.db"`. A bad *deploy* (not a bad platform) needs no full
 rollback: `kubectl -n fitfilesize rollout undo deploy/api deploy/worker`.
 
 To go forward again later: `sudo systemctl start k3s`, then step 6.
