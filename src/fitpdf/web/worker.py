@@ -5,6 +5,8 @@ unavailable, falls back to SimpleWorker with timer-based job timeouts.
 """
 
 import sys
+import tempfile
+from pathlib import Path
 
 from rq import Queue, SimpleWorker, Worker
 from rq.timeouts import TimerDeathPenalty
@@ -18,6 +20,38 @@ from .config import Settings
 # it: a worker that hangs drops out within about two minutes, and Render
 # restarts the container. RQ's default (420 s) would take nine.
 WORKER_TTL = 60
+
+# Touched on every heartbeat that reaches Redis. Kubernetes' liveness probe
+# for the workers (deploy/k8s/base/worker.yaml) restarts a worker whose file
+# goes stale: the job deploy/watchdog.sh did when /health said "worker":
+# false. A file instead of a Redis lookup keeps the probe to a shell one-liner,
+# with no Python process started every 30 seconds. In the container this is
+# /tmp, which starts empty with each new container, so an old file never
+# vouches for a new process.
+HEARTBEAT_FILE = Path(tempfile.gettempdir()) / "fitpdf-worker-heartbeat"
+
+
+def touch_heartbeat() -> None:
+    try:
+        HEARTBEAT_FILE.touch()
+    except OSError as e:  # a full or read-only /tmp must not stop the work
+        print(f"could not touch heartbeat file {HEARTBEAT_FILE}: {e}")
+
+
+class HeartbeatFile:
+    """Mark the file at birth and after each heartbeat.
+
+    RQ heartbeats every WORKER_TTL - 15 seconds while idle and every 30
+    seconds while a job runs, but not at startup, so birth counts too.
+    """
+
+    def register_birth(self, *args, **kwargs):
+        super().register_birth(*args, **kwargs)
+        touch_heartbeat()
+
+    def heartbeat(self, timeout=None, pipeline=None):
+        super().heartbeat(timeout, pipeline)
+        touch_heartbeat()
 
 
 class Rejoin:
@@ -37,11 +71,11 @@ class Rejoin:
         super().heartbeat(timeout, pipeline)
 
 
-class FitWorker(Rejoin, Worker):
+class FitWorker(HeartbeatFile, Rejoin, Worker):
     pass
 
 
-class WindowsWorker(Rejoin, SimpleWorker):
+class WindowsWorker(HeartbeatFile, Rejoin, SimpleWorker):
     death_penalty_class = TimerDeathPenalty
 
 

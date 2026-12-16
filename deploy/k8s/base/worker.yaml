@@ -61,6 +61,31 @@ spec:
               memory: 256Mi
             limits:
               memory: 1Gi
+          # "Is this worker stuck?" Fails => restart the container. This is
+          # what watchdog.sh did when /health said "worker": false.
+          #
+          # The worker touches /tmp/fitpdf-worker-heartbeat at startup and on
+          # every heartbeat RQ sends to Redis: about every 45 s when idle,
+          # every 30 s while a compression runs (the parent process keeps
+          # beating while Ghostscript works in a child). Older than 120 s
+          # means the worker has stopped: frozen, deadlocked, or unable to
+          # reach Redis for two minutes. The threshold matches when /health
+          # would stop seeing it (WORKER_TTL + 60 in worker.py).
+          #
+          # A shell one-liner instead of a Python script: the probe runs
+          # every 30 s, and starting Python each time would cost ~30 MB and
+          # a second of CPU on every run. stat -c %Y is the file's mtime in
+          # seconds. Two failures in a row (~1 min) before a restart.
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - '[ $(( $(date +%s) - $(stat -c %Y /tmp/fitpdf-worker-heartbeat) )) -lt 120 ]'
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 2
           volumeMounts:
             - name: data
               mountPath: /data

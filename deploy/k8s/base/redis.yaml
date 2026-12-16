@@ -23,12 +23,13 @@ spec:
       enableServiceLinks: false
       securityContext:
         # The official image starts as root only to chown its data directory,
-        # then drops to the "redis" user (uid 999). Nothing is saved here, so
-        # start as 999 directly and skip the root step. Compose ran it with
-        # only no-new-privileges; this is stricter.
+        # then drops to the "redis" user (uid 999, group 1000 in the Alpine
+        # image). Nothing is saved here, so start as that user directly and
+        # skip the root step. Compose ran it with only no-new-privileges;
+        # this is stricter.
         runAsNonRoot: true
         runAsUser: 999
-        runAsGroup: 999
+        runAsGroup: 1000
         seccompProfile:
           type: RuntimeDefault
       containers:

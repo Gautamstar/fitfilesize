@@ -503,6 +503,32 @@ def test_a_worker_that_outlived_its_registration_shows_up_again(tmp_path):
         assert client.get("/health").json() == {"ok": True, "redis": True, "worker": True}
 
 
+def test_a_worker_marks_its_heartbeat_file_at_birth_and_on_each_heartbeat(tmp_path, monkeypatch):
+    import os
+
+    from fitpdf.web import worker as worker_mod
+
+    beat = tmp_path / "heartbeat"
+    monkeypatch.setattr(worker_mod, "HEARTBEAT_FILE", beat)
+    r = fakeredis.FakeRedis()
+    worker = worker_mod.FitWorker([Queue("fitpdf", connection=r)], connection=r)
+    worker.register_birth()
+    assert beat.exists()  # the liveness probe passes before the first heartbeat
+    os.utime(beat, (0, 0))  # pretend it went stale
+    worker.heartbeat()
+    assert beat.stat().st_mtime > 0
+
+
+def test_a_heartbeat_file_that_cannot_be_written_does_not_stop_the_worker(tmp_path, monkeypatch):
+    from fitpdf.web import worker as worker_mod
+
+    monkeypatch.setattr(worker_mod, "HEARTBEAT_FILE", tmp_path / "missing-dir" / "heartbeat")
+    r = fakeredis.FakeRedis()
+    worker = worker_mod.FitWorker([Queue("fitpdf", connection=r)], connection=r)
+    worker.register_birth()
+    worker.heartbeat()  # no exception
+
+
 def test_health_fails_when_redis_is_away(tmp_path, monkeypatch):
     r = fakeredis.FakeRedis()
     app, _ = _app_without_grace(tmp_path, r)

@@ -8,6 +8,13 @@
 #
 # Before the first apply, the tunnel token Secret must exist (created by hand
 # on the server, never committed; see cloudflared.yaml).
+#
+# Two protections live in the k3s install, not in these manifests, so k3s
+# must be installed with them (the runbook does this):
+#   --disable traefik                  no ingress controller; the tunnel is the way in
+#   --kubelet-arg=pod-max-pids=256     the pids_limit from Compose, per pod
+# Without the second flag the manifests still apply, but a fork bomb in a
+# Ghostscript run could exhaust the host's process table.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
