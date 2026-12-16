@@ -1,0 +1,41 @@
+# The GHCR package is private, so k3s needs a login to download the app
+# image. That login is an imagePullSecret: a Secret of type
+# docker-registry that the kubelet (the agent on the node that starts
+# containers) uses only to pull images. The app never sees it.
+#
+# Created by hand on the server, never committed. The token is a classic
+# GitHub personal access token with ONLY the read:packages scope, so a
+# leaked token can download images and nothing else:
+#
+#   kubectl -n fitfilesize create secret docker-registry ghcr-pull \
+#     --docker-server=ghcr.io --docker-username=Gautamstar \
+#     --docker-password='<token>'
+#
+# The token expires on the date chosen when it was made. After that, pods
+# already running keep running (their image is on disk), but a deploy or a
+# pod moved to a fresh image fails with ImagePullBackOff. To renew: make a
+# new token, then delete and recreate the Secret with the command above.
+#
+# Only the API and the workers run our image; Redis and cloudflared come
+# from public registries and need no login. This patch lives in the prod
+# overlay because the local cluster uses an image imported with
+# "k3d image import" and never pulls from GHCR.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  template:
+    spec:
+      imagePullSecrets:
+        - name: ghcr-pull
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+spec:
+  template:
+    spec:
+      imagePullSecrets:
+        - name: ghcr-pull

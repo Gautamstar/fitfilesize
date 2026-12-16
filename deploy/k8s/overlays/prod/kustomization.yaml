@@ -6,8 +6,12 @@
 #   kustomize edit set image fitfilesize-api=ghcr.io/gautamstar/fitfilesize:<sha>
 #   kubectl apply -k deploy/k8s/overlays/prod
 #
-# Before the first apply, the tunnel token Secret must exist (created by hand
-# on the server, never committed; see cloudflared.yaml).
+# Before the first apply, three things must exist on the server:
+#   - the tunnel token Secret (created by hand, never committed; see
+#     cloudflared.yaml)
+#   - the GHCR pull Secret (also by hand; see ghcr-pull.yaml)
+#   - KEDA, or the worker autoscaler in the base cannot be created (see
+#     base/worker-scaledobject.yaml for the pinned install command)
 #
 # Two protections live in the k3s install, not in these manifests, so k3s
 # must be installed with them (the runbook does this):
@@ -29,3 +33,9 @@ images:
   - name: fitfilesize-api
     newName: ghcr.io/gautamstar/fitfilesize
     newTag: replace-with-commit-sha
+
+# The image is private: the API and worker pull it with the ghcr-pull
+# Secret (see ghcr-pull.yaml for how it is created). A patch merges these
+# fields into the base Deployments of the same name.
+patches:
+  - path: ghcr-pull.yaml

@@ -1,7 +1,8 @@
 # The parts of FitFileSize's backend that are the same everywhere: the API,
-# the workers, Redis, their settings and their volumes. The overlays add what
-# differs: overlays/local swaps in a locally built image and localhost
-# origins; overlays/prod adds the Cloudflare Tunnel and the GHCR image.
+# the workers and their autoscaler, Redis, their settings and their volumes.
+# The overlays add what differs: overlays/local swaps in a locally built
+# image and localhost origins; overlays/prod adds the Cloudflare Tunnel and
+# the GHCR image.
 #
 #   kubectl apply -k deploy/k8s/overlays/local
 #   kubectl kustomize deploy/k8s/overlays/prod     # print without applying
@@ -18,6 +19,8 @@ resources:
   - redis.yaml
   - api.yaml
   - worker.yaml
+  # Needs KEDA installed in the cluster first; see the file for the command.
+  - worker-scaledobject.yaml
 
 # Every object gets these labels, so "everything that is FitFileSize" is one
 # selector. Kept off the selectors themselves (includeSelectors: false),

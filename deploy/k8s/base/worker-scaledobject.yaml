@@ -1,0 +1,175 @@
+# Worker autoscaling: KEDA sets the worker count from the work waiting and
+# running in Redis, between minReplicaCount and maxReplicaCount.
+#
+# KEDA (Kubernetes Event-Driven Autoscaling) is an add-on that reads a
+# metric from outside Kubernetes (here, Redis) and hands it to the built-in
+# HPA (HorizontalPodAutoscaler, the controller that changes a Deployment's
+# replica count). This file is a ScaledObject, KEDA's own kind of object.
+# From it KEDA creates and owns an HPA named keda-hpa-worker; change this
+# file, never that HPA.
+#
+# KEDA must be installed before this file is applied, or the apply fails
+# with "no matches for kind ScaledObject". It is installed once per cluster,
+# from the pinned release manifest, without helm:
+#
+#   kubectl apply --server-side \
+#     -f https://github.com/kedacore/keda/releases/download/v2.21.2/keda-2.21.2.yaml
+#
+# v2.21.2 is the release tested against Kubernetes 1.34 to 1.36 (the
+# cluster runs 1.36). --server-side because the CRDs (custom resource
+# definitions, the schemas for KEDA's kinds) are too large for the
+# annotation a client-side apply keeps. Its three pods (operator, metrics
+# server, admission webhook) used 80 to 95 MiB together on the local
+# cluster (kubectl top pods -n keda).
+#
+# Watch it work:
+#   kubectl -n fitfilesize get scaledobject,hpa,deploy/worker -w
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: worker
+spec:
+  scaleTargetRef:
+    name: worker  # the Deployment in worker.yaml
+
+  # Never fewer than one worker. /health answers 503 when no worker is
+  # registered on the fitpdf queue, which takes the API out of its Service
+  # (readiness probe), so scaling to zero would take the site down while idle.
+  minReplicaCount: 1
+  # Memory decides this, not CPU. Measured on the local cluster capped at
+  # 4 GB: a worker compressing the biggest image we accept (a 50-megapixel
+  # PNG) peaks at about 700 MiB; the API analysing one peaks at about
+  # 700 MiB too; everything else (k3s, KEDA, Redis, idle pods) is about
+  # 700 MiB. With the metrics agent and cloudflared (~130 MiB):
+  #   2 workers: ~2.9 GiB at measured peaks, ~4.0 GiB if every pod hit
+  #              its limit. Fits, with swap as the safety net.
+  #   3 workers: ~3.6 GiB at measured peaks, ~5.0 GiB at the limits. Leaves
+  #              too little for the host OS and its file cache, and the
+  #              worst case lives in swap, which makes every run slow.
+  # Lowering this takes effect at once: the HPA's slow scale-down below does
+  # not apply when the maximum itself drops.
+  maxReplicaCount: 2
+
+  # How often KEDA reads Redis, in seconds. Four tiny reads every 5 s cost
+  # nothing, and a visitor's run should not wait long for a second worker.
+  # The HPA then acts on what KEDA read at its own 15 s rhythm, so a new
+  # worker starts 5 to 20 s after the jobs arrive.
+  pollingInterval: 5
+
+  # cooldownPeriod is left out on purpose. KEDA uses it only when scaling
+  # down to zero, which minReplicaCount: 1 rules out. Between 1 and 2 the
+  # HPA decides, and its scaleDown settings below are the ones that matter.
+
+  advanced:
+    # The number to scale on: how many runs are waiting or running, summed
+    # over both queues. One worker does one run at a time, so this is how
+    # many workers would let every run go now. The names are the triggers'
+    # names below.
+    #
+    # Why waiting AND running: when a worker takes a run, RQ moves it OUT of
+    # the queue's list and INTO the started registry. A list counts only the
+    # runs nobody has picked up yet. Scaling on the lists alone, two queued
+    # runs would add a worker, the two workers would empty the list, the
+    # metric would fall to 0 and the HPA would remove a worker while both
+    # runs were still going. Adding the started registries keeps the count
+    # up until the runs actually finish.
+    scalingModifiers:
+      formula: "queued + running + prepare_queued + prepare_running"
+      # One run per worker. AverageValue means "total / target = workers":
+      # 2 runs in flight ask for 2 workers, 0 runs for 0 (raised to min 1).
+      target: "1"
+      metricType: AverageValue
+
+    horizontalPodAutoscalerConfig:
+      behavior:
+        # Add workers as soon as the runs are there: no waiting window, and up
+        # to 2 new pods every 15 s.
+        scaleUp:
+          stabilizationWindowSeconds: 0
+          policies:
+            - type: Pods
+              value: 2
+              periodSeconds: 15
+        # Remove workers slowly, because removing one can cut a run short.
+        #
+        # Kubernetes picks which pod to remove without knowing which worker
+        # is busy. The pod gets SIGTERM; RQ stops taking runs and finishes the
+        # one it has, and Kubernetes waits terminationGracePeriodSeconds
+        # (120 s, worker.yaml) before SIGKILL. A run with more than 120 s
+        # left is killed, and its visitor gets an error about five minutes
+        # later (when the API's sweep notices the run went silent).
+        #
+        # stabilizationWindowSeconds: the HPA removes a worker only if fewer
+        # workers were wanted for this whole window (it uses the highest
+        # recommendation of the window). 960 s + the 120 s grace = 1080 s,
+        # the longest a run can take before RQ itself stops it
+        # (FITPDF_GS_TIMEOUT * 8 + 120 with FITPDF_GS_TIMEOUT=120 in app.env).
+        # So when several runs start together and some finish early, the
+        # others always finish before their worker can go. Raise this if
+        # FITPDF_GS_TIMEOUT goes up. The cost is an idle worker (~40 MiB)
+        # kept up to 16 minutes after a busy spell. The window remembers what
+        # the metric asked for, not how many pods ran: workers added by hand
+        # (kubectl scale, or a minReplicaCount lowered later) are removed
+        # at the next check, busy or not.
+        #
+        # What this cannot prevent: a new run that starts on the very worker
+        # Kubernetes is about to remove. It still gets the 120 s grace, which
+        # covers almost every run (most take seconds).
+        scaleDown:
+          stabilizationWindowSeconds: 960
+          policies:
+            # One worker at a time, at most one a minute.
+            - type: Pods
+              value: 1
+              periodSeconds: 60
+
+  # Four reads of the same Redis, one per key. The "redis" trigger is KEDA's
+  # Redis Lists scaler. Despite its name it counts more than lists: it runs
+  # a small Lua script that uses LLEN for a list and ZCARD (the size of a
+  # sorted set) for a sorted set, which is how the started registries can be
+  # counted. A key that does not exist counts as 0.
+  #
+  # The address is the full DNS name (FQDN) because KEDA's operator runs in
+  # the keda namespace, where the short name "redis" would not resolve.
+  # No password: Redis is reachable only inside the cluster (redis.yaml).
+  #
+  # listLength is the per-trigger target. Ignored here: scalingModifiers
+  # above replaces the four targets with its own. Set to 1 so each trigger
+  # reads correctly on its own too.
+  triggers:
+    # Runs a visitor asked for, not yet picked up (RQ's queue list).
+    - type: redis
+      name: queued
+      metadata:
+        address: redis.fitfilesize.svc.cluster.local:6379
+        databaseIndex: "0"
+        listName: rq:queue:fitpdf
+        listLength: "1"
+    # Runs a worker is doing now: RQ's StartedJobRegistry for the queue, a
+    # sorted set with one entry per running run (key rq:wip:<queue> in RQ
+    # 3.1). The worker removes its entry when the run ends. If a worker dies
+    # mid-run, its entry lingers until RQ's periodic cleanup (up to about
+    # 10 minutes), which can keep one extra worker up for that long.
+    - type: redis
+      name: running
+      metadata:
+        address: redis.fitfilesize.svc.cluster.local:6379
+        databaseIndex: "0"
+        listName: rq:wip:fitpdf
+        listLength: "1"
+    # The same two for head-start runs (fitpdf-prepare). Workers take these
+    # when fitpdf is empty, and they occupy a worker just the same.
+    - type: redis
+      name: prepare_queued
+      metadata:
+        address: redis.fitfilesize.svc.cluster.local:6379
+        databaseIndex: "0"
+        listName: rq:queue:fitpdf-prepare
+        listLength: "1"
+    - type: redis
+      name: prepare_running
+      metadata:
+        address: redis.fitfilesize.svc.cluster.local:6379
+        databaseIndex: "0"
+        listName: rq:wip:fitpdf-prepare
+        listLength: "1"
