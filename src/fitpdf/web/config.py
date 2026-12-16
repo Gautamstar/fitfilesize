@@ -62,6 +62,14 @@ class Settings:
     """Run jobs in-process against a fake Redis. Dev convenience for machines
     without Redis or Docker; needs the fakeredis package (dev extra)."""
 
+    metrics_port: int | None = None
+    """Port for the Prometheus (metrics scraper) HTTP server.
+
+    Unset or empty leaves the server off, which is what tests and local dev
+    want. In Kubernetes, app.env sets this to 9100 so Grafana Alloy can scrape
+    each pod directly while the public Service exposes only port 8000.
+    """
+
     @property
     def prepare_queue_name(self) -> str:
         """Queue for head-start runs, below real ones: see worker.queues()."""
@@ -96,4 +104,9 @@ class Settings:
             ),
             usage_db=Path(os.environ["FITPDF_USAGE_DB"]) if os.environ.get("FITPDF_USAGE_DB") else None,
             inline=os.environ.get("FITPDF_INLINE", "") == "1",
+            metrics_port=(
+                int(os.environ["FITPDF_METRICS_PORT"])
+                if os.environ.get("FITPDF_METRICS_PORT")
+                else None
+            ),
         )
