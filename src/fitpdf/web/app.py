@@ -24,7 +24,7 @@ from ..strategies import (
     image_too_big,
 )
 from ..units import human_size, parse_limit
-from . import limits, store, usage
+from . import limits, metrics, store, usage
 from .config import Settings
 from .jobs import run_compress
 
@@ -1129,5 +1129,12 @@ def create_app(
         remove_tree(job_dir(job_id))
         store.delete_job(r, job_id)
         return {"job_id": job_id, "deleted": True}
+
+    api_metrics = metrics.ApiMetrics(r, queue_names=(q.name, pq.name))
+    app.state.metrics_registry = api_metrics.registry
+    # Added last so it is outermost, wrapping CORSMiddleware and limit_uploads,
+    # and therefore counts rate-limit 429s and CORS preflights too.
+    app.add_middleware(metrics.HttpMetricsMiddleware, metrics=api_metrics, routes=app.routes)
+    metrics.start_metrics_server(settings.metrics_port, api_metrics.registry)
 
     return app

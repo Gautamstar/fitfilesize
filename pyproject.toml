@@ -16,6 +16,7 @@ web = [
     "python-multipart>=0.0.9",
     "redis>=5",
     "rq>=1.16",
+    "prometheus-client>=0.20",
 ]
 dev = [
     "pytest>=8",
@@ -31,6 +32,7 @@ dev = [
     "python-multipart>=0.0.9",
     "redis>=5",
     "rq>=1.16",
+    "prometheus-client>=0.20",
 ]
 
 [project.scripts]
