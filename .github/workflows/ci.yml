@@ -124,7 +124,21 @@ jobs:
 
       # Buildx is Docker's newer build engine (BuildKit). The cache settings
       # below need it.
+      #
+      # Every Docker Hub download here goes through mirror.gcr.io, Google's
+      # public cache of Docker Hub images: the BuildKit image itself (image=)
+      # and the Dockerfile's python base image (the docker.io mirror). GitHub's
+      # runners download from Docker Hub anonymously from shared addresses,
+      # and Docker Hub refuses some of those requests (429 Too Many Requests,
+      # or "authentication required"), which failed this job twice on
+      # 2026-12-16. The mirror needs no account or secret, and the images are
+      # the same.
       - uses: docker/setup-buildx-action@v4
+        with:
+          driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
+          buildkitd-config-inline: |
+            [registry."docker.io"]
+              mirrors = ["mirror.gcr.io"]
 
       # Logs in to GHCR as the user who triggered the run, with the token
       # GitHub creates for this run, so there is no password to store as a
