@@ -22,6 +22,12 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
+# The base's "namespace: fitfilesize" only covers the base's own files.
+# Without repeating it here, cloudflared.yaml (added by this overlay) landed
+# in the "default" namespace on the first real deploy, where it could find
+# neither its Secret nor the api Service.
+namespace: fitfilesize
+
 resources:
   - ../../base
   - cloudflared.yaml
