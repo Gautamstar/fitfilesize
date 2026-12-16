@@ -253,7 +253,7 @@
       "id": 2,
       "type": "timeseries",
       "title": "HTTP 5xx Error Rate",
-      "description": "Share of API responses returning a 5xx server error over a 5-minute window, with a red threshold line at 1%. Any sustained line above 1% means visitors are hitting real backend failures (such as Redis being unreachable or unhandled exceptions).",
+      "description": "Share of API responses returning a 5xx server error over a 5-minute window, with a red threshold line at 1%. Any sustained line above 1% means visitors are hitting real backend failures (such as Redis being unreachable or unhandled exceptions). The axis stops at 10% so the 1% line stays readable; the legend's Max column shows the true peak if it goes higher.",
       "datasource": {
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
@@ -268,7 +268,6 @@
         "defaults": {
           "unit": "percentunit",
           "min": 0,
-          "softMax": 0.05,
           "color": {
             "mode": "thresholds"
           },
@@ -305,7 +304,9 @@
                 "value": 0.01
               }
             ]
-          }
+          },
+          "max": 0.1,
+          "decimals": 1
         },
         "overrides": []
       },
