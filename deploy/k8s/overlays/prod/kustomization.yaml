@@ -1,0 +1,24 @@
+# Production on the VPS: the base plus the Cloudflare Tunnel, running the
+# image CI pushed to GHCR (GitHub's container registry).
+#
+# The deploy timer sets the tag to the commit being deployed, then applies:
+#
+#   kustomize edit set image fitfilesize-api=ghcr.io/gautamstar/fitfilesize:<sha>
+#   kubectl apply -k deploy/k8s/overlays/prod
+#
+# Before the first apply, the tunnel token Secret must exist (created by hand
+# on the server, never committed; see cloudflared.yaml).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+  - cloudflared.yaml
+
+# Tagged by commit SHA so every deploy names exactly one build, and a rollback
+# is "apply the previous SHA". The tag below is a placeholder the deploy
+# script overwrites.
+images:
+  - name: fitfilesize-api
+    newName: ghcr.io/gautamstar/fitfilesize
+    newTag: replace-with-commit-sha

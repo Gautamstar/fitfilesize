@@ -1,0 +1,70 @@
+# The workers: python -m fitpdf.web.worker, an RQ worker that takes runs off
+# the fitpdf queue (and fitpdf-prepare when that is empty) and runs
+# Ghostscript on them. Each does one compression at a time, so the replica
+# count is how many compressions can run at once.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+spec:
+  # Two, as in Compose. Milestone 2 hands this number to KEDA, which will
+  # set it from the queue length.
+  replicas: 2
+  # On a deploy, start a new worker before stopping an old one, so the queue
+  # is never left with fewer workers than usual.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      labels:
+        app: worker
+    spec:
+      # On a deploy, Kubernetes sends SIGTERM; RQ stops taking jobs and
+      # finishes the one it has. Kubernetes waits this long before SIGKILL.
+      # The default 30 s would kill a long PDF halfway and make the visitor
+      # redo it; 120 s matches stop_grace_period: 2m in Compose.
+      terminationGracePeriodSeconds: 120
+      # Same reasons as in api.yaml.
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: worker
+          image: fitfilesize-api
+          command: ["python", "-m", "fitpdf.web.worker"]
+          envFrom:
+            - configMapRef:
+                name: app-config
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            # See api.yaml for why requests sit well below limits. 1Gi
+            # matches mem_limit in Compose. Half the API's CPU request, so a
+            # busy compression never makes the API slow to answer
+            # (cpu_shares: 512 in Compose).
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: data

@@ -1,0 +1,156 @@
+# The API: uvicorn serving fitpdf.web.app. It takes uploads, queues runs for
+# the workers, and streams progress back. Reached only through the tunnel.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  replicas: 1
+  # On a deploy, start the new pod first and stop the old one only once the
+  # new one is ready (maxUnavailable: 0), so there is always one serving.
+  # Compose stopped the old container before starting the new one. Two API
+  # pods side by side for a few seconds is safe: both share Redis and /data,
+  # and the startup recovery pass (recover_interrupted) is idempotent.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      # Every pod gets a token for the Kubernetes API by default. The app
+      # never uses it, and a Ghostscript escape could, so don't mount it.
+      # Docker had no equivalent; this closes a door Kubernetes opens.
+      automountServiceAccountToken: false
+      # Without this, Kubernetes injects REDIS_PORT, API_PORT and friends
+      # for every Service in the namespace. The app reads none of them.
+      enableServiceLinks: false
+      # The pod-wide half of the Compose hardening. Ghostscript parses
+      # strangers' PDFs and has a history of sandbox escapes.
+      securityContext:
+        # Refuse to start if the image would run as root, and pin the same
+        # uid as the Dockerfile's "fitpdf" user (code stays root-owned).
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        # Volumes are made writable by this group.
+        fsGroup: 10001
+        # Docker applies its default seccomp profile (a syscall filter)
+        # automatically. Kubernetes does NOT unless asked; this asks.
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: api
+          image: fitfilesize-api
+          command: ["uvicorn", "fitpdf.web.app:create_app", "--factory",
+                    "--host", "0.0.0.0", "--port", "8000"]
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: app-config
+          env:
+            # Daily upload and download counts, on their own volume.
+            # Read them with: kubectl -n fitfilesize exec deploy/api -- python -m fitpdf.web.usage
+            - name: FITPDF_USAGE_DB
+              value: /usage/usage.db
+          # The per-container half of the Compose hardening:
+          # no-new-privileges and cap_drop: ALL.
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            # requests is what the scheduler reserves; limits is the hard cap.
+            # The limit matches Compose (analysing a 50 MP transparent PNG
+            # peaks around 420 MB, two at once need the full gigabyte). The
+            # request is what the API uses when idle. If requests equalled
+            # limits, 1 API + 3 workers would reserve 4 GiB and could not be
+            # scheduled on the 4 GB box. The caps can add up past the RAM
+            # because they are rarely all reached at once, the same bet the
+            # Compose caps already make.
+            requests:
+              cpu: 500m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+            # No CPU limit on purpose: a CPU limit throttles the process even
+            # when the CPU is idle, which shows up as slow requests. CPU
+            # requests set the relative weight instead (API 500m vs worker
+            # 250m), replacing cpu_shares: 512 on the Compose workers.
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: usage
+              mountPath: /usage
+          # Three probes, three questions:
+          #
+          # startupProbe: "has it finished booting?" The other two wait until
+          # it passes. Allows 5 s x 18 = 90 s, like Compose's start_period.
+          #
+          # livenessProbe: "is the process stuck?" Fails => restart the
+          # container. This is what watchdog.sh did by hand. It hits
+          # /openapi.json, which the event loop serves without touching
+          # Redis. /health would also fail when Redis or every worker is
+          # down, and restarting the API cannot fix either of those;
+          # watchdog.sh restarted the broken service instead, and here
+          # Redis's own probe does that.
+          #
+          # readinessProbe: "should it get traffic?" Fails => taken out of
+          # the Service (the tunnel's target) until it passes again; no
+          # restart. /health is right here: it checks Redis and a worker.
+          # Three failures (30 s) are needed first, so a Redis restart of a
+          # few seconds does not cut visitors off. On a deploy, the new pod
+          # gets traffic only once /health passes.
+          startupProbe:
+            httpGet:
+              path: /openapi.json
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 18
+          livenessProbe:
+            httpGet:
+              path: /openapi.json
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            # /health answers within HEALTH_TIMEOUT (3 s) by design.
+            timeoutSeconds: 5
+            failureThreshold: 3
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: data
+        - name: usage
+          persistentVolumeClaim:
+            claimName: usage
+---
+# A stable in-cluster address for the API: http://api:8000, the same name and
+# port the tunnel pointed at under Compose, so the tunnel's route in the
+# Cloudflare dashboard keeps working unchanged. ClusterIP only: no node port,
+# no load balancer, nothing published on the host.
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+spec:
+  selector:
+    app: api
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http

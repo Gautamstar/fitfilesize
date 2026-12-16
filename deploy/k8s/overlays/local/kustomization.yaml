@@ -1,0 +1,30 @@
+# Local testing on a k3d cluster (k3s in Docker). No tunnel: reach the API
+# with a port-forward, and the frontend dev server's proxy does the rest.
+#
+#   k3d cluster create fitfilesize --agents 0 --no-lb --servers-memory 4g \
+#     --k3s-arg "--disable=traefik@server:0" \
+#     --k3s-arg "--kubelet-arg=pod-max-pids=256@server:0"
+#   docker build -t fitfilesize-api:dev . && k3d image import fitfilesize-api:dev -c fitfilesize
+#   kubectl apply -k deploy/k8s/overlays/local
+#   kubectl -n fitfilesize port-forward svc/api 8000:8000
+#   cd frontend && npm run dev        # http://localhost:5174
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+
+# The image built on this machine and copied into the cluster with
+# "k3d image import". No registry involved. A fixed tag other than "latest"
+# makes Kubernetes use the imported copy instead of trying to pull it.
+images:
+  - name: fitfilesize-api
+    newName: fitfilesize-api
+    newTag: dev
+
+# Same settings as prod except the origin: the Vite dev server.
+configMapGenerator:
+  - name: app-config
+    behavior: merge
+    literals:
+      - ALLOWED_ORIGINS=http://localhost:5174
