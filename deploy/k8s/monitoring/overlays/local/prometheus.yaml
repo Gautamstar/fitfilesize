@@ -1,0 +1,106 @@
+# Minimal in-cluster Prometheus used ONLY in overlays/local as a remote_write
+# receiver, so the full Alloy pipeline can be verified on k3d without a
+# Grafana Cloud account. Never deployed in overlays/prod.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prometheus
+  namespace: monitoring
+spec:
+  replicas: 1
+  # Recreate so two Prometheus pods never run at once on the local 4 GB node.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: prometheus
+  template:
+    metadata:
+      labels:
+        app: prometheus
+    spec:
+      # Local Prometheus scrapes nothing and never calls the Kubernetes API.
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        # The official image runs as "nobody" (uid/gid 65534); pin it so a
+        # future image change could never escalate to root.
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        fsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: prometheus
+          image: prom/prometheus:v3.17.0
+          args:
+            - --config.file=/etc/prometheus/prometheus.yml
+            - --storage.tsdb.path=/prometheus
+            # Short 2-hour retention: this is only a local test receiver, so
+            # keep TSDB (time-series database) memory and disk usage minimal.
+            - --storage.tsdb.retention.time=2h
+            # Accept incoming Prometheus remote_write pushes at /api/v1/write.
+            - --web.enable-remote-write-receiver
+          ports:
+            - name: http
+              containerPort: 9090
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            # Measured at 42 MiB of RAM and 3m CPU on the local k3d cluster
+            # receiving 141 active series with 2-hour retention.
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              memory: 192Mi
+          livenessProbe:
+            httpGet:
+              path: /-/healthy
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /-/ready
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          volumeMounts:
+            - name: config
+              mountPath: /etc/prometheus
+              readOnly: true
+            - name: data
+              mountPath: /prometheus
+      volumes:
+        - name: config
+          configMap:
+            name: prometheus-config
+        - name: data
+          # Ephemeral TSDB storage; data is discarded when the local pod stops.
+          emptyDir:
+            sizeLimit: 128Mi
+---
+# Stable in-cluster address for Alloy's remote_write target:
+# http://prometheus.monitoring.svc:9090/api/v1/write. ClusterIP only; inspect
+# locally with "kubectl -n monitoring port-forward svc/prometheus 9090:9090".
+apiVersion: v1
+kind: Service
+metadata:
+  name: prometheus
+  namespace: monitoring
+spec:
+  selector:
+    app: prometheus
+  ports:
+    - name: http
+      port: 9090
+      targetPort: http

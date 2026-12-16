@@ -1,0 +1,9 @@
+# Empty scrape config for the local Prometheus receiver.
+#
+# The default prometheus.yml shipped inside prom/prometheus scrapes Prometheus
+# itself (localhost:9090), which adds hundreds of prometheus_* and go_* series.
+# Leaving scrape_configs empty makes this Prometheus store ONLY what Grafana
+# Alloy pushes via remote_write, so querying count({__name__=~".+"}) reflects
+# the exact active series count Alloy would send to Grafana Cloud.
+global:
+  scrape_interval: 30s

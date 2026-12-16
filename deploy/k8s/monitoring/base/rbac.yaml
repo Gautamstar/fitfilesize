@@ -1,0 +1,75 @@
+# RBAC (role-based access control: Kubernetes permissions) for Grafana Alloy.
+#
+# Permissions are split into two scopes to stay at least privilege:
+#   1. A namespace-scoped Role in "fitfilesize" so Alloy can list and watch
+#      only FitFileSize's pods, never pods in kube-system or keda.
+#   2. A cluster-scoped ClusterRole for Nodes (which do not belong to any
+#      namespace) and kubelet metrics (nodes/metrics), so Alloy can discover
+#      the node's kubelet address and scrape cAdvisor directly.
+#
+# Because the Role and RoleBinding live in the "fitfilesize" namespace,
+# apply the app manifests (deploy/k8s/overlays/...) before applying the
+# monitoring manifests on a fresh cluster.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: alloy
+  namespace: monitoring
+---
+# Namespace-scoped pod discovery: allows Alloy's Kubernetes informer
+# (discovery.kubernetes) to watch pods in "fitfilesize" for a container port
+# named "metrics". Informers use list and watch only, never get or write verbs.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: alloy-pod-discovery
+  namespace: fitfilesize
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: alloy-pod-discovery
+  namespace: fitfilesize
+subjects:
+  - kind: ServiceAccount
+    name: alloy
+    namespace: monitoring
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: alloy-pod-discovery
+---
+# Cluster-scoped node discovery and direct kubelet cAdvisor scraping:
+#   - nodes (list, watch): Nodes are cluster-scoped; Alloy watches them to
+#     learn the kubelet address (<node-ip>:10250).
+#   - nodes/metrics (get): Authorizes HTTP GET to /metrics and /metrics/cadvisor
+#     on the kubelet's port 10250. Narrower than nodes/proxy, which would also
+#     allow reading kubelet /pods, /spec, and /configz endpoints.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: alloy
+rules:
+  - apiGroups: [""]
+    resources: ["nodes"]
+    verbs: ["list", "watch"]
+  - apiGroups: [""]
+    resources: ["nodes/metrics"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: alloy
+subjects:
+  - kind: ServiceAccount
+    name: alloy
+    namespace: monitoring
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: alloy

@@ -1,0 +1,132 @@
+# Grafana Alloy: the single metrics collection agent for the cluster. It
+# scrapes FitFileSize's app pods and the node kubelet's cAdvisor endpoint,
+# drops everything outside the metrics contract, and remote-writes the rest
+# to Grafana Cloud (in prod) or the local Prometheus receiver (in local).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alloy
+  namespace: monitoring
+spec:
+  replicas: 1
+  # Recreate instead of RollingUpdate: running two Alloy pods side by side on
+  # a config reload would briefly double memory use on the 4 GB VPS and push
+  # duplicate samples with the same timestamps. A few-second gap in a 30 s
+  # scrape cycle during a monitoring update is harmless.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: alloy
+  template:
+    metadata:
+      labels:
+        app: alloy
+    spec:
+      serviceAccountName: alloy
+      # Unlike app pods (which set this to false), Alloy needs the Kubernetes
+      # ServiceAccount token and cluster CA mounted at
+      # /var/run/secrets/kubernetes.io/serviceaccount/ so it can watch pods
+      # and nodes and authenticate to the kubelet on port 10250.
+      automountServiceAccountToken: true
+      enableServiceLinks: false
+      securityContext:
+        # The official image does not set USER and would start as root unless
+        # asked otherwise. Pin its built-in "alloy" user (uid/gid 473).
+        runAsNonRoot: true
+        runAsUser: 473
+        runAsGroup: 473
+        fsGroup: 473
+        # Apply the runtime's default seccomp (system call filter) profile.
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: alloy
+          # Pinned stable release tag so restarts never depend on Docker Hub
+          # resolving :latest and upgrades happen deliberately.
+          image: grafana/alloy:v1.23.0
+          args:
+            - run
+            - /etc/alloy/config.alloy
+            - --storage.path=/var/lib/alloy/data
+            # Alloy listens on 127.0.0.1:12345 by default, which blocks kubelet
+            # HTTP health probes coming from the node IP. Bind 0.0.0.0 inside
+            # the pod (there is no Service exposing this port outside).
+            - --server.http.listen-addr=0.0.0.0:12345
+            # Turn off anonymous component-usage telemetry to Grafana Labs.
+            - --disable-reporting
+          ports:
+            - name: http
+              containerPort: 12345
+          env:
+            # Credentials and endpoint come from the grafana-cloud Secret
+            # (created by hand in prod; generated with local placeholders in
+            # overlays/local).
+            - name: REMOTE_WRITE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: grafana-cloud
+                  key: url
+            - name: REMOTE_WRITE_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: grafana-cloud
+                  key: username
+            - name: REMOTE_WRITE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: grafana-cloud
+                  key: password
+          securityContext:
+            allowPrivilegeEscalation: false
+            # Keep the container root filesystem read-only; Alloy writes its
+            # WAL (Write-Ahead Log: local buffer for remote_write retries) only
+            # to the emptyDir volume mounted at /var/lib/alloy/data.
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            # Sized from measurement on the 4 GB local k3d cluster: Alloy used
+            # 59 MiB of RAM and 17m CPU after ~2 minutes of scraping cAdvisor
+            # plus app pods, and automatically sets Go's GOMEMLIMIT to 90% of
+            # the 128 MiB limit (~115 MiB). Kept well under 150 MiB. No CPU
+            # limit on purpose, matching api.yaml, so brief scrape/relabel
+            # spikes are not throttled when CPU is idle.
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              memory: 128Mi
+          # /-/healthy checks that the Alloy process is alive; /-/ready checks
+          # that its configuration loaded and components started cleanly.
+          livenessProbe:
+            httpGet:
+              path: /-/healthy
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /-/ready
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          volumeMounts:
+            - name: config
+              mountPath: /etc/alloy
+              readOnly: true
+            - name: data
+              mountPath: /var/lib/alloy/data
+      volumes:
+        - name: config
+          configMap:
+            name: alloy-config
+        - name: data
+          # Ephemeral disk buffer for Alloy's remote_write WAL. Capped so an
+          # extended Grafana Cloud outage cannot fill the node's disk.
+          emptyDir:
+            sizeLimit: 64Mi
