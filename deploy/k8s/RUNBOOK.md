@@ -111,6 +111,9 @@ Three Secrets are created by hand on the server, in step 4 and step 6:
    ```sh
    mkdir -p ~/.kube
    sudo install -m 600 -o ubuntu -g ubuntu /etc/rancher/k3s/k3s.yaml ~/.kube/config
+   # k3s's kubectl reads /etc/rancher/k3s/k3s.yaml unless KUBECONFIG says otherwise
+   sed -i '1i export KUBECONFIG=$HOME/.kube/config' ~/.bashrc
+   export KUBECONFIG=$HOME/.kube/config
    kubectl get nodes                    # Ready
    kubectl top node                     # k3s alone used ~490 MiB locally
    ```
