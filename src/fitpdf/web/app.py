@@ -39,10 +39,11 @@ HEALTH_TIMEOUT = 3.0
 # Free disk kept for uploads in flight; see receive_upload.
 MIN_FREE_BYTES = 500 * 1024 * 1024
 # Floor estimates the API renders at once. Each decodes the whole upload in
-# the API process: a 50 MP transparent PNG peaks around 420 MB, and two
-# measured 830 MB together against the API's 1 GB. A third waits its turn
-# rather than taking the API down for everyone.
-MAX_CONCURRENT_FLOORS = 2
+# the API process: a 50 MP transparent PNG measured up to 700 MiB on
+# Python 3.14, and two at once got the API OOMKilled at its 1 GiB limit,
+# taking it down for everyone. So one at a time: a second visitor's estimate
+# waits a few seconds (the page shows it as queued) instead.
+MAX_CONCURRENT_FLOORS = 1
 # /api/fit waits this long for the run before answering 202 with a status URL.
 # Kept under the ~100s a proxy in front of the API (Cloudflare, on Render) lets
 # a request sit without a response before cutting it off.

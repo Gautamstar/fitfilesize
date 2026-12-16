@@ -1377,9 +1377,9 @@ def test_an_image_too_big_to_process_is_refused_with_the_reason(web, tmp_path):
     assert not any(settings.data_dir.iterdir())
 
 
-def test_the_api_renders_at_most_two_floor_estimates_at_once(web, photo_jpg, monkeypatch):
-    # Each decodes a whole upload in the API; a third waits instead of
-    # pushing the API past its memory.
+def test_the_api_renders_one_floor_estimate_at_a_time(web, photo_jpg, monkeypatch):
+    # Each decodes a whole upload in the API, up to 700 MiB for a 50 MP PNG;
+    # two at once got the API OOMKilled at 1 GiB, so the rest wait.
     import threading
     from concurrent.futures import ThreadPoolExecutor
 
@@ -1413,8 +1413,8 @@ def test_the_api_renders_at_most_two_floor_estimates_at_once(web, photo_jpg, mon
         codes = list(ex.map(lambda j: client.post(f"/api/jobs/{j}/analyze").status_code, jobs))
         watcher.result()
     assert codes == [200] * 4
-    assert most[0] == 2
-    assert 1 <= len(seen_waiting) <= 2  # only ones past the first two wait
+    assert most[0] == 1
+    assert 1 <= len(seen_waiting) <= 3  # only ones behind the first wait
     assert all("waiting" not in client.get(f"/api/jobs/{j}").json() for j in jobs)
 
 

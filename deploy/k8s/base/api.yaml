@@ -69,8 +69,10 @@ spec:
               drop: [ALL]
           resources:
             # requests is what the scheduler reserves; limits is the hard cap.
-            # The limit matches Compose (analysing a 50 MP transparent PNG
-            # peaks around 420 MB, two at once need the full gigabyte). The
+            # The limit matches Compose. Analysing a 50 MP transparent PNG
+            # peaks at about 700 MiB, so the API analyses one upload at a
+            # time (MAX_CONCURRENT_FLOORS in app.py); two at once got it
+            # OOMKilled (killed by the kernel for passing the limit). The
             # request is what the API uses when idle. If requests equalled
             # limits, 1 API + 3 workers would reserve 4 GiB and could not be
             # scheduled on the 4 GB box. The caps can add up past the RAM
