@@ -10,6 +10,12 @@ runs next to the live site without touching it. Do step 6 at a quiet hour.
 **Rollback** at any point is section 8: stop k3s, start the Compose stack
 again. The Compose files and scripts stay untouched for at least a week.
 
+**The box is shared.** Two other workloads run on it and must keep running
+through every step: the `godcode-sync` Docker container (about 210 MiB) and
+`saffron-stream.service`, an ffmpeg YouTube stream (about 70 MiB, a few % CPU).
+So Docker stays installed for good, and every Compose command below names
+the FitFileSize project file explicitly; nothing here stops Docker itself.
+
 Commands run on the server as `ubuntu`, from `/opt/fitfilesize`, unless they
 say otherwise. Steps marked **(you)** involve a secret: type it on the server
 yourself. It never goes into chat, a file, or git.
@@ -55,7 +61,10 @@ Three Secrets are created by hand on the server, in step 4 and step 6:
      `fitfilesize-alloy-metrics-write` (portal > Access Policies > Add token).
      Make a separate one for the server instead of reusing the local one, so
      either can be revoked alone.
-4. **Check the tunnel's route** in Cloudflare Zero Trust > Networks > Tunnels
+4. **Check the tunnel's route** (checked 2026-12-16: cloudflared's own log
+   shows `originService=http://api:8000`, so nothing needs changing). To
+   recheck: `docker logs deploy-cloudflared-1 2>&1 | grep -o 'originService=[^ ]*' | sort -u`,
+   or in Cloudflare Zero Trust > Networks > Tunnels
    > your tunnel > Public Hostnames. The service for `api.fitfilesize.com`
    must be `http://api:8000`. If it names anything else, note it: the
    Kubernetes Service is called `api`, so change the route to
@@ -298,10 +307,12 @@ To go forward again later: `sudo systemctl start k3s`, then step 6.
 
 ## 9. After a clean week
 
-- Remove the Compose leftovers: `docker compose ... down`,
+- Remove the Compose leftovers: `docker compose -f deploy/docker-compose.yml --env-file deploy/.env down`,
   `sudo systemctl disable --now fitfilesize-autodeploy.timer fitfilesize-watchdog.timer`,
-  delete their unit files, `docker system prune -a`, and decide whether to
-  uninstall Docker (it uses memory and disk that k3s does not need).
+  delete their unit files, and remove the old `fitfilesize-api` images
+  (`docker image rm fitfilesize-api`). Keep Docker itself: `godcode-sync`
+  runs on it. Do not run `docker system prune -a`, which could remove that
+  project's images too.
 - Retire `deploy/watchdog.sh`, `deploy/autodeploy.sh`, `deploy/deploy.sh` and
   `deploy/docker-compose.yml` in a separate pull request, and drop `k8s` from
   the push branches in `.github/workflows/ci.yml`.
