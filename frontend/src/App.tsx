@@ -580,6 +580,7 @@ function App({ path }: AppProps) {
             has its own line, so not twice. */}
         {phase === 'result' ? null : <ExtensionNote where="page" />}
         <nav className="foot-links" aria-label="Site">
+          <a href="/about.html">About</a>
           <a href="/privacy.html">Privacy</a>
           <a href="/terms.html">Terms</a>
           <a href="/claude.html">Use from Claude</a>

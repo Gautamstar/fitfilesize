@@ -6,7 +6,7 @@
       "kind": "pdf",
       "targetKb": 50,
       "heading": "Compress a PDF to 50 KB",
-      "description": "Shrink a one-page PDF to under 50 KB for strict form uploads like marksheets and certificates. Best quality that fits. Free, no sign-up, files deleted minutes after.",
+      "description": "Shrink a one-page PDF to under 50 KB for strict form uploads like marksheets. Best quality that fits. Free, no sign-up, files deleted minutes after.",
       "blurb": "Some portals cap each document at 50 KB. A single page made from text fits easily; a single scanned page usually can too.",
       "guide": {
         "title": "Getting a PDF under 50 KB",
@@ -448,7 +448,7 @@
       "kind": "image",
       "targetKb": 100,
       "heading": "Compress a JPG to 100 KB",
-      "description": "Shrink a JPG, PNG or photo to under 100 KB. Best quality that fits. Free, no sign-up, files deleted minutes after.",
+      "description": "Shrink a JPG, PNG or phone photo to under 100 KB for a form or portal upload. Best quality that fits. Free, no sign-up, files deleted minutes after.",
       "blurb": "100 KB keeps a photo sharp enough for a profile picture or an ID upload.",
       "guide": {
         "title": "Getting an image under 100 KB",
@@ -516,7 +516,7 @@
       "kind": "image",
       "targetKb": 200,
       "heading": "Compress a JPG to 200 KB",
-      "description": "Shrink a photo or scanned image to under 200 KB. Best quality that fits. Free, no sign-up, files deleted minutes after.",
+      "description": "Shrink a photo or scanned image to under 200 KB for a form, portal or email. Best quality that fits. Free, no sign-up, files deleted minutes after.",
       "blurb": "200 KB is enough for a clear photo of a document or a good-quality portrait.",
       "guide": {
         "title": "Getting an image under 200 KB",
@@ -758,7 +758,7 @@
       "group": "iPhone photos (HEIC)",
       "targetKb": 1000,
       "heading": "Convert HEIC to JPG under 1 MB",
-      "description": "Turn an iPhone HEIC photo into a JPG under 1 MB, in one step. Free, no sign-up, files deleted minutes after.",
+      "description": "Turn an iPhone HEIC photo into a JPG under 1 MB in one step, ready for any upload form. Free, no sign-up, files deleted minutes after.",
       "blurb": "An iPhone photo converted to JPG is often 3 to 6 MB. 1 MB still keeps plenty of detail.",
       "guide": {
         "title": "Getting an iPhone photo under 1 MB as a JPG",
@@ -828,7 +828,7 @@
       "group": "iPhone photos (HEIC)",
       "targetKb": 100,
       "heading": "Convert HEIC to JPG under 100 KB",
-      "description": "Turn an iPhone HEIC photo into a JPG under 100 KB. Free, no sign-up, files deleted minutes after.",
+      "description": "Turn an iPhone HEIC photo into a JPG under 100 KB in one step, for strict photo uploads on forms. Free, no sign-up, files deleted minutes after.",
       "blurb": "100 KB is tight for an iPhone photo: converted to JPEG at full size, one is often several megabytes.",
       "guide": {
         "title": "An iPhone photo as a JPG under 100 KB",
@@ -1442,7 +1442,7 @@
         "Under 400 KB"
       ],
       "org": "the Railway Recruitment Boards",
-      "description": "Compress your SC/ST certificate to a PDF under 400 KB for the free travel pass on Railway Recruitment Board applications (CEN 09/2025). Free, no sign-up, files deleted minutes after.",
+      "description": "Compress your SC/ST certificate to a PDF under 400 KB for the RRB free travel pass (CEN 09/2025). Free, no sign-up, files deleted minutes after.",
       "blurb": "RRB's CEN 09/2025 asks SC/ST candidates who want the free travel pass to upload their certificate as a PDF under 400 KB. A scan is often bigger, so it is compressed until it fits.",
       "source": {
         "label": "RRB Centralised Employment Notification 09/2025",
@@ -2960,7 +2960,7 @@
         "4 MB or less"
       ],
       "org": "Immigration, Refugees and Citizenship Canada (IRCC)",
-      "description": "Compress a scanned document to a PDF under 4 MB for IRCC: the secure account, Permanent Residence Portal, citizenship and asylum uploads. Free, no sign-up, files deleted minutes after.",
+      "description": "Compress a scanned document to a PDF under 4 MB for IRCC portals: PR, citizenship and asylum uploads. Free, no sign-up, files deleted minutes after.",
       "blurb": "Most IRCC accounts take files up to 4 MB, and the IRCC Portal up to 5 MB. A PDF under 4 MB uploads to any of them. Multi-page scans are usually far bigger.",
       "source": {
         "label": "the IRCC Help Centre's file size limits",
