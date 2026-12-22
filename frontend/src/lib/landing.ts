@@ -48,6 +48,11 @@ export interface LandingPage {
    * forms.json, so the rules can still be used.
    */
   retired?: boolean
+  /**
+   * When this page's own content last changed (YYYY-MM-DD), for its sitemap
+   * lastmod. Without it, the file's top-level `updated` is used.
+   */
+  updated?: string
   description: string
   blurb: string
   /**

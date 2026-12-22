@@ -72,7 +72,42 @@ function setHead(html, { title, description, extra = [] }) {
   return out
 }
 
-function renderPage({ path, title, description, pageFaq, noindex }) {
+// Structured data that only makes sense with absolute URLs. On the home page:
+// who runs the site, and the site itself. On a landing page: where it sits
+// under the home page.
+function siteGraph(path, heading) {
+  if (!siteUrl) return []
+  if (path === '/') {
+    return [
+      jsonLd({
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        name: siteName,
+        url: `${siteUrl}/`,
+        logo: `${siteUrl}/favicon.svg`,
+        sameAs: ['https://github.com/Gautamstar/fitfilesize'],
+      }),
+      jsonLd({
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: siteName,
+        url: `${siteUrl}/`,
+      }),
+    ]
+  }
+  return [
+    jsonLd({
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: siteName, item: `${siteUrl}/` },
+        { '@type': 'ListItem', position: 2, name: heading, item: siteUrl + path },
+      ],
+    }),
+  ]
+}
+
+function renderPage({ path, title, description, pageFaq, noindex, heading }) {
   const url = siteUrl ? siteUrl + path : ''
   const image = siteUrl ? `${siteUrl}/og.png` : ''
   const extra = [
@@ -95,6 +130,7 @@ function renderPage({ path, title, description, pageFaq, noindex }) {
       '@type': 'WebApplication',
       name: siteName,
       ...(url && { url }),
+      ...(image && { image }),
       description,
       applicationCategory: 'UtilitiesApplication',
       operatingSystem: 'Any',
@@ -111,6 +147,7 @@ function renderPage({ path, title, description, pageFaq, noindex }) {
         acceptedAnswer: { '@type': 'Answer', text: a },
       })),
     }),
+    ...siteGraph(path, heading),
   ]
 
   const body = render(path)
@@ -130,10 +167,32 @@ writeFileSync(
 // Size pages open with the words people search for ("compress pdf to 2 mb"),
 // so the article goes; form pages are searched by the form's name, which
 // their heading already starts with.
-const pageTitle = (page) =>
-  page.source
-    ? `${page.heading} | Free, no sign-up | ${siteName}`
-    : `${page.heading.replace(/^Compress an? /, 'Compress ')} online, free, no sign-up | ${siteName}`
+// Kept short enough (about 60 characters) that results show it whole: a
+// cut-off title loses the "free" that sets it apart. A form page's heading
+// carries the rules people search for ("140 x 60 pixels, 10 KB to 20 KB"), so
+// when heading and brand will not both fit, the brand goes: Google shows the
+// site's name next to the result anyway.
+function pageTitle(page) {
+  if (!page.source) {
+    return `${page.heading.replace(/^Compress an? /, 'Compress ')}, free online | ${siteName}`
+  }
+  const branded = `${page.heading} | ${siteName}`
+  return branded.length > 60 ? page.heading : branded
+}
+
+// Search results cut titles past about 60 characters and descriptions outside
+// about 120 to 160. Not a rule Google publishes, so it warns rather than fails.
+const lengthWarnings = pages.flatMap((page) => {
+  const title = pageTitle(page)
+  const d = page.description.length
+  return [
+    title.length > 60 && `title ${title.length} chars: ${page.slug}`,
+    (d < 120 || d > 160) && `description ${d} chars: ${page.slug}`,
+  ].filter(Boolean)
+})
+if (lengthWarnings.length) {
+  console.warn(`seo-pages: ${lengthWarnings.length} length warnings\n  ${lengthWarnings.join('\n  ')}`)
+}
 
 for (const page of pages) {
   const dir = join(dist, page.slug)
@@ -146,6 +205,7 @@ for (const page of pages) {
       description: page.description,
       pageFaq: page.faq,
       noindex: page.noindex,
+      heading: page.heading,
     }),
   )
 }
@@ -174,25 +234,48 @@ const notFound = setHead(base.replace(/\s*<script type="module"[^>]*><\/script>/
 )
 writeFileSync(join(dist, '404.html'), notFound)
 
+// The plain pages in public/ say when they last changed ("Last updated 19
+// November 2026"); that date is their lastmod.
+function staticDate(name) {
+  const html = readFileSync(join(dist, `${name}.html`), 'utf8')
+  const m = html.match(/Last updated (\d{1,2} [A-Z][a-z]+ \d{4})/)
+  if (!m) return updated
+  const d = new Date(`${m[1]} UTC`)
+  return Number.isNaN(d.getTime()) ? updated : d.toISOString().slice(0, 10)
+}
+
+// A page's own `updated` date, when it has one, is its lastmod; otherwise the
+// date the page data as a whole last changed.
 const entries = [
-  '/',
-  ...pages.filter((p) => !p.noindex).map((p) => `/${p.slug}`),
-  '/claude.html',
-  '/privacy.html',
-  '/terms.html',
+  ['/', updated],
+  ...pages.filter((p) => !p.noindex).map((p) => [`/${p.slug}`, p.updated ?? updated]),
+  ...['about', 'claude', 'privacy', 'terms'].map((name) => [`/${name}.html`, staticDate(name)]),
 ]
 if (siteUrl) {
   const urls = entries
-    .map((p) => `  <url><loc>${siteUrl}${p}</loc><lastmod>${updated}</lastmod></url>`)
+    .map(([p, d]) => `  <url><loc>${siteUrl}${p}</loc><lastmod>${d}</lastmod></url>`)
     .join('\n')
   writeFileSync(
     join(dist, 'sitemap.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
   )
 }
+// Everyone may crawl. The AI search and answer crawlers are named on purpose,
+// so a later blanket rule cannot shut them out by accident: they are how the
+// site gets cited in ChatGPT, Claude and Perplexity answers. Content-Signal
+// (contentsignals.org) states the same for AI use: search, answers and
+// training are all allowed, since a free tool gains from being known.
+const answerBots = ['OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot']
+const signal = 'Content-Signal: search=yes, ai-input=yes, ai-train=yes'
 writeFileSync(
   join(dist, 'robots.txt'),
-  `User-agent: *\nAllow: /\n${siteUrl ? `\nSitemap: ${siteUrl}/sitemap.xml\n` : ''}`,
+  [
+    ...answerBots.map((bot) => `User-agent: ${bot}\nAllow: /\n`),
+    `User-agent: *\n${signal}\nAllow: /\n`,
+    siteUrl && `Sitemap: ${siteUrl}/sitemap.xml\n`,
+  ]
+    .filter(Boolean)
+    .join('\n'),
 )
 
 // llms.txt (public/) describes the service and API for AI agents; its list of
@@ -203,7 +286,15 @@ if (existsSync(llmsPath)) {
   const list = pages
     .map((p) => `- [${p.heading}](${base}/${p.slug}): ${p.description.split(' Free,')[0]}`)
     .join('\n')
-  writeFileSync(llmsPath, `${readFileSync(llmsPath, 'utf8').trimEnd()}\n\n## Common limits\n\n${list}\n`)
+  const optional = [
+    `- [About](${base}/about.html): who runs ${siteName} and how it works`,
+    `- [Privacy](${base}/privacy.html): what happens to uploaded files`,
+    `- [Terms](${base}/terms.html): terms of use`,
+  ].join('\n')
+  writeFileSync(
+    llmsPath,
+    `${readFileSync(llmsPath, 'utf8').trimEnd()}\n\n## Common limits\n\n${list}\n\n## Optional\n\n${optional}\n`,
+  )
 }
 
 // forms.json: each form's rules as data, read by the MCP package

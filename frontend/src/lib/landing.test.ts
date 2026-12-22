@@ -26,6 +26,22 @@ describe('pageForPath', () => {
 })
 
 describe('landing page data', () => {
+  it('has descriptions that search results show whole', () => {
+    // About 120 to 160 characters: shorter wastes the snippet, longer is cut.
+    // scripts/seo-pages.mjs also splits each one at " Free," for llms.txt.
+    for (const page of LANDING_PAGES) {
+      expect(page.description.length, page.slug).toBeGreaterThanOrEqual(120)
+      expect(page.description.length, page.slug).toBeLessThanOrEqual(160)
+      expect(page.description, page.slug).toContain(' Free,')
+    }
+  })
+
+  it('gives lastmod dates as YYYY-MM-DD', () => {
+    for (const page of LANDING_PAGES.filter((p) => p.updated)) {
+      expect(page.updated, page.slug).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    }
+  })
+
   it('has unique slugs that name their own size', () => {
     const slugs = LANDING_PAGES.map((p) => p.slug)
     expect(new Set(slugs).size).toBe(slugs.length)

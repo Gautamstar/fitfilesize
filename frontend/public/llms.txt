@@ -39,6 +39,4 @@ Setup for each client: https://fitfilesize.com/claude.html. Other clients: `{"mc
 - [OpenAPI schema (JSON)](https://api.fitfilesize.com/openapi.json)
 - [MCP server (npm)](https://www.npmjs.com/package/fitfilesize-mcp)
 - [Form presets (JSON)](https://fitfilesize.com/forms.json)
-- [Privacy](https://fitfilesize.com/privacy.html): what happens to uploaded files
-- [Terms](https://fitfilesize.com/terms.html)
 - [Source code](https://github.com/Gautamstar/fitfilesize)

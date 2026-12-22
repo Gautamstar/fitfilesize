@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>About | FitFileSize</title>
+    <meta
+      name="description"
+      content="What FitFileSize is, how it shrinks a file to fit an upload limit, what happens to your files, and how to get in touch."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      // Same saved light/dark choice as the app (see components/ThemeToggle.tsx).
+      try {
+        var t = localStorage.getItem('fitfilesize-theme')
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t
+      } catch (e) {}
+    </script>
+    <style>
+      /* Same tokens as src/index.css, inlined so this page needs no bundle. */
+      :root {
+        --page: #f6f7f9;
+        --surface: #ffffff;
+        --ink: #111827;
+        --ink-secondary: #4b5563;
+        --ink-muted: #6b7280;
+        --accent: #2451e0;
+        --hairline: #e4e7ec;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          --page: #0c0e13;
+          --surface: #151821;
+          --ink: #e9ebf0;
+          --ink-secondary: #a8afbd;
+          --ink-muted: #8a92a3;
+          --accent: #7d9bff;
+          --hairline: #262b36;
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme='dark'] {
+        --page: #0c0e13;
+        --surface: #151821;
+        --ink: #e9ebf0;
+        --ink-secondary: #a8afbd;
+        --ink-muted: #8a92a3;
+        --accent: #7d9bff;
+        --hairline: #262b36;
+        color-scheme: dark;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--ink);
+        font-family: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 20px 16px 72px;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--ink);
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        text-decoration: none;
+      }
+      .brand img {
+        display: block;
+      }
+      article {
+        margin-top: 28px;
+        padding: 32px;
+        background: var(--surface);
+        border: 1px solid var(--hairline);
+        border-radius: 16px;
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 36px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        line-height: 1.15;
+      }
+      .updated {
+        margin: 0;
+        color: var(--ink-muted);
+        font-size: 14px;
+      }
+      h2 {
+        margin: 32px 0 8px;
+        font-size: 18px;
+        font-weight: 700;
+      }
+      p,
+      li {
+        color: var(--ink-secondary);
+        font-size: 16px;
+      }
+      li + li {
+        margin-top: 6px;
+      }
+      a {
+        color: var(--accent);
+      }
+      @media (max-width: 480px) {
+        article {
+          padding: 20px;
+        }
+        h1 {
+          font-size: 30px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="brand" href="/">
+        <img src="/favicon.svg" width="28" height="28" alt="" />
+        FitFileSize
+      </a>
+      <article>
+      <h1>About FitFileSize</h1>
+      <p class="updated">Last updated 22 December 2026</p>
+
+      <p>
+        FitFileSize makes a PDF or image fit an upload limit. A visa portal wants a scan under
+        300 KB, an exam form wants a photo of exactly 200 &times; 230 pixels between 20 and 50 KB, a
+        job site stops at 2 MB. You pick the limit and get a file that is under it, at the best
+        quality that fits.
+      </p>
+
+      <h2>How it works</h2>
+      <ul>
+        <li>
+          It tries lossless savings first: removing waste in the file without touching how it
+          looks. If that is enough, nothing else changes.
+        </li>
+        <li>
+          If not, it searches for the gentlest lossy setting that still fits, rather than
+          squeezing the file far below the limit and losing detail for nothing.
+        </li>
+        <li>
+          If a file cannot reach the limit and still be readable, it says so and gives you the
+          smallest usable version, instead of a file that passes the size check but is a blur.
+        </li>
+        <li>
+          KB and MB are counted in thousands, so a file made to fit &ldquo;200 KB&rdquo; passes
+          whichever way the website counts.
+        </li>
+      </ul>
+
+      <h2>Your files</h2>
+      <p>
+        Files are deleted automatically: the original 5 minutes after compression, the result
+        after 10. There are no accounts and no tracking cookies. The
+        <a href="/privacy.html">privacy page</a> has the details.
+      </p>
+
+      <h2>Form rules</h2>
+      <p>
+        Pages for a specific form (an exam, visa or government portal) state its size and pixel
+        rules, with a link to the official source and the date they were checked. FitFileSize is
+        not affiliated with any of these organisations; check the official instructions before you
+        submit.
+      </p>
+
+      <h2>Free to use</h2>
+      <p>
+        FitFileSize is free, with no sign-up and no watermark. It is an independent project, and
+        its source code is <a href="https://github.com/Gautamstar/fitfilesize">public on GitHub</a>.
+        It can also be used <a href="/claude.html">from Claude and other AI assistants</a> and
+        through a <a href="https://api.fitfilesize.com/docs">free API</a>.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        Questions, a form whose rules are missing or out of date, or a file that did not come out
+        right:
+        <a href="https://github.com/Gautamstar/fitfilesize/issues">open an issue on GitHub</a>.
+      </p>
+      </article>
+    </main>
+  </body>
+</html>
