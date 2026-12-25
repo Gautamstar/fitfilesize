@@ -36,6 +36,8 @@ interface ResultPanelProps {
   formName?: string | null
   /** Whether a pixel-size run kept the file's format (see outputFormat). */
   keepFormat?: boolean
+  /** The PDF's page count, for saying how many would fit after a miss. */
+  pages?: number
 }
 
 export function ResultPanel({
@@ -51,6 +53,7 @@ export function ResultPanel({
   minBytes = null,
   formName = null,
   keepFormat = false,
+  pages = 1,
 }: ResultPanelProps) {
   const titleRef = useFocusOnMount<HTMLHeadingElement>()
   const [confirming, setConfirming] = useState(false)
@@ -68,6 +71,13 @@ export function ResultPanel({
 
   // The floor case is already said by the title and the size line.
   const notes = result.warnings.filter((w) => !w.includes('floor'))
+
+  // A PDF that missed: how many of its pages would have fitted, going by their
+  // average size, is what the visitor can act on.
+  const pagesThatFit =
+    kind === 'pdf' && pages > 1 && !result.hit_target
+      ? Math.floor(result.target_bytes / (result.final_bytes / pages))
+      : 0
 
   return (
     <div className="panel">
@@ -133,6 +143,14 @@ export function ResultPanel({
             ? 'Your file was already under that size, so we left it alone.'
             : `${fmt(result.original_bytes)} before, ${fmt(result.final_bytes)} after: ${savedPct} percent smaller.`}
       </p>
+
+      {pagesThatFit > 0 ? (
+        <p className="result-detail">
+          Its {pages} pages average {fmt(result.final_bytes / pages)} each at this size, so about{' '}
+          {pagesThatFit} would fit under {limit}. If the form takes more than one file, you can split
+          the PDF.
+        </p>
+      ) : null}
 
       {notes.length > 0 ? (
         <ul className={result.hit_target ? 'notes' : 'warnings'}>

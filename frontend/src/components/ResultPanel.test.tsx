@@ -83,4 +83,18 @@ describe('ResultPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
     expect(onDelete).toHaveBeenCalledOnce()
   })
+
+  it('says how many pages would fit when a PDF misses its limit', () => {
+    const missed = { hit_target: false, final_bytes: 132_000, target_bytes: 100_000, method: 'floor' }
+    setup({ kind: 'pdf', filename: 'scan.pdf', pages: 3, result: done(missed as Partial<DoneEvent>) })
+    expect(screen.getByText(/Its 3 pages average .* so about 2 would fit under 100 KB/)).toBeTruthy()
+  })
+
+  it('gives no page advice when the PDF fits, has one page, or not even one page would fit', () => {
+    const over = { hit_target: false, final_bytes: 132_000, target_bytes: 100_000 }
+    setup({ kind: 'pdf', filename: 'a.pdf', pages: 3 })
+    setup({ kind: 'pdf', filename: 'b.pdf', pages: 1, result: done(over) })
+    setup({ kind: 'pdf', filename: 'c.pdf', pages: 2, result: done({ ...over, target_bytes: 50_000 }) })
+    expect(screen.queryByText(/would fit under/)).toBeNull()
+  })
 })
