@@ -7,6 +7,9 @@ on:
     branches: [main]
     paths:
       - frontend/src/lib/landing-pages.json
+      # These shape every page, so a change sends the whole sitemap.
+      - frontend/scripts/seo-pages.mjs
+      - frontend/src/components/Landing.tsx
   workflow_dispatch:
     inputs:
       all:

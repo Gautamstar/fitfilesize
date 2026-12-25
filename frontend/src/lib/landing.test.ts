@@ -11,6 +11,7 @@ import {
   pageSizeLabel,
   pageTargetBytes,
   relatedLinks,
+  seeAlso,
 } from './landing'
 
 describe('pageForPath', () => {
@@ -28,12 +29,20 @@ describe('pageForPath', () => {
 describe('landing page data', () => {
   it('has descriptions that search results show whole', () => {
     // About 120 to 160 characters: shorter wastes the snippet, longer is cut.
-    // scripts/seo-pages.mjs also splits each one at " Free," for llms.txt.
     for (const page of LANDING_PAGES) {
       expect(page.description.length, page.slug).toBeGreaterThanOrEqual(120)
       expect(page.description.length, page.slug).toBeLessThanOrEqual(160)
-      expect(page.description, page.slug).toContain(' Free,')
     }
+  })
+
+  it('does not end descriptions with one stock sentence', () => {
+    // The same closing line on every page reads as generated.
+    const endings = new Map<string, number>()
+    for (const { description } of LANDING_PAGES) {
+      const ending = description.split(/(?<=\.) /).at(-1) ?? ''
+      endings.set(ending, (endings.get(ending) ?? 0) + 1)
+    }
+    for (const [ending, count] of endings) expect(count, ending).toBeLessThanOrEqual(5)
   })
 
   it('gives lastmod dates as YYYY-MM-DD', () => {
@@ -164,6 +173,30 @@ describe('page questions', () => {
   it('never repeats a question on another page', () => {
     const questions = LANDING_PAGES.flatMap((p) => p.faq?.map((f) => f.q) ?? [])
     expect(new Set(questions).size).toBe(questions.length)
+  })
+})
+
+describe('links between pages', () => {
+  it('reaches every page from at least three others', () => {
+    // The home page lists every page; the rest come from related links.
+    const inbound = new Map(LANDING_PAGES.map((p) => [p.slug, 1]))
+    for (const page of LANDING_PAGES) {
+      const linked = new Set([...relatedLinks(page).pages, ...seeAlso(page)].map((p) => p.slug))
+      for (const slug of linked) inbound.set(slug, (inbound.get(slug) ?? 0) + 1)
+    }
+    for (const [slug, count] of inbound) expect(count, slug).toBeGreaterThanOrEqual(3)
+  })
+
+  it('goes both ways, and never repeats a link', () => {
+    for (const page of LANDING_PAGES) {
+      const also = seeAlso(page)
+      expect(new Set(also).size, page.slug).toBe(also.length)
+      expect(also).not.toContain(page)
+      for (const other of also) {
+        expect([...relatedLinks(other).pages, ...seeAlso(other)]).toContain(page)
+        expect(relatedLinks(page).pages, page.slug).not.toContain(other)
+      }
+    }
   })
 })
 

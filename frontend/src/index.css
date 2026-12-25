@@ -1690,12 +1690,21 @@ button:disabled {
   line-height: 1.6;
 }
 
+.size-group-title.also-title {
+  margin-top: 16px;
+}
+.size-links.also-links {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
 .all-pages-link {
   margin: 16px 0 0;
   font-size: 15px;
   font-weight: 500;
 }
 .all-pages-link a {
+  /* A comfortable tap target; the line itself is only 19px tall. */
+  display: inline-block;
+  padding: 6px 0;
   color: var(--accent);
 }
 .size-figure {

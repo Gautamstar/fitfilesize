@@ -21,6 +21,7 @@ import {
   pageFaq,
   pageSizeLabel,
   relatedLinks,
+  seeAlso,
   type LandingPage,
 } from '../lib/landing'
 
@@ -55,6 +56,7 @@ function checkedOn(iso: string): string {
 
 export function Landing({ page }: { page?: LandingPage }) {
   const related = relatedLinks(page)
+  const also = seeAlso(page)
   // Other pages link to the full list on the home page; open it on arrival.
   const allPages = useRef<HTMLDetailsElement>(null)
   useEffect(() => {
@@ -130,6 +132,20 @@ export function Landing({ page }: { page?: LandingPage }) {
             <h2 className="band-title">{related.title}</h2>
             {related.group ? <p className="size-group-title">{related.group}</p> : null}
             <PageLinks pages={related.pages} />
+          </>
+        ) : null}
+        {also.length ? (
+          <>
+            <p className="size-group-title also-title">Goes with this</p>
+            {/* These come from other groups, so "200 KB" alone would not say
+                of what: the whole name is the link. */}
+            <ul className="size-links also-links">
+              {also.map((p) => (
+                <li key={p.slug}>
+                  <a href={`/${p.slug}`}>{keepUnits(p.title ?? p.heading)}</a>
+                </li>
+              ))}
+            </ul>
           </>
         ) : null}
         {page ? (

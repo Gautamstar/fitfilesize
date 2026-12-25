@@ -244,12 +244,44 @@ function staticDate(name) {
   return Number.isNaN(d.getTime()) ? updated : d.toISOString().slice(0, 10)
 }
 
+// The plain pages are copied from public/ as they are; give them the canonical
+// and social tags the generated pages have.
+const staticPages = ['about', 'claude', 'privacy', 'terms']
+if (siteUrl) {
+  for (const name of staticPages) {
+    const file = join(dist, `${name}.html`)
+    const html = readFileSync(file, 'utf8')
+    // Taken from the file, so already escaped.
+    const title = html.match(/<title>([^<]*)<\/title>/)?.[1]
+    const description = html.match(/<meta\s+name="description"\s+content="([^"]*)"/)?.[1]
+    if (!title || !description) throw new Error(`${name}.html has no title or description`)
+    const url = `${siteUrl}/${name}.html`
+    const tags = [
+      `<link rel="canonical" href="${url}" />`,
+      `<meta property="og:type" content="website" />`,
+      `<meta property="og:site_name" content="${escapeHtml(siteName)}" />`,
+      `<meta property="og:title" content="${title}" />`,
+      `<meta property="og:description" content="${description}" />`,
+      `<meta property="og:url" content="${url}" />`,
+      `<meta property="og:image" content="${siteUrl}/og.png" />`,
+      `<meta name="twitter:card" content="summary_large_image" />`,
+    ]
+    writeFileSync(file, html.replace('</head>', () => `  ${tags.join('\n    ')}\n  </head>`))
+  }
+}
+
+// Which commit this build is, so indexnow.mjs can tell when it is live.
+// Vercel sets the variable; a local build has none and skips the file.
+if (process.env.VERCEL_GIT_COMMIT_SHA) {
+  writeFileSync(join(dist, 'build.txt'), `${process.env.VERCEL_GIT_COMMIT_SHA}\n`)
+}
+
 // A page's own `updated` date, when it has one, is its lastmod; otherwise the
 // date the page data as a whole last changed.
 const entries = [
   ['/', updated],
   ...pages.filter((p) => !p.noindex).map((p) => [`/${p.slug}`, p.updated ?? updated]),
-  ...['about', 'claude', 'privacy', 'terms'].map((name) => [`/${name}.html`, staticDate(name)]),
+  ...staticPages.map((name) => [`/${name}.html`, staticDate(name)]),
 ]
 if (siteUrl) {
   const urls = entries
@@ -270,7 +302,9 @@ const signal = 'Content-Signal: search=yes, ai-input=yes, ai-train=yes'
 writeFileSync(
   join(dist, 'robots.txt'),
   [
-    ...answerBots.map((bot) => `User-agent: ${bot}\nAllow: /\n`),
+    // A crawler obeys only the group that names it, so this one needs the
+    // signal as well: the line under * does not reach it.
+    `${answerBots.map((bot) => `User-agent: ${bot}`).join('\n')}\n${signal}\nAllow: /\n`,
     `User-agent: *\n${signal}\nAllow: /\n`,
     siteUrl && `Sitemap: ${siteUrl}/sitemap.xml\n`,
   ]
@@ -284,7 +318,7 @@ const llmsPath = join(dist, 'llms.txt')
 if (existsSync(llmsPath)) {
   const base = siteUrl || ''
   const list = pages
-    .map((p) => `- [${p.heading}](${base}/${p.slug}): ${p.description.split(' Free,')[0]}`)
+    .map((p) => `- [${p.heading}](${base}/${p.slug}): ${p.description}`)
     .join('\n')
   const optional = [
     `- [About](${base}/about.html): who runs ${siteName} and how it works`,
