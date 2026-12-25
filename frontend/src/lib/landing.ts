@@ -73,6 +73,8 @@ export interface FaqItem {
   a: string
 }
 
+// In the browser bundle, retired pages come without the text only their page
+// showed (description, guide, faq): see trimRetiredPages in vite.config.ts.
 const ALL_PAGES = data.pages as LandingPage[]
 /** Pages with their own address. */
 export const LANDING_PAGES = ALL_PAGES.filter((p) => !p.retired)
@@ -154,6 +156,49 @@ export const PAGE_GROUPS = [...new Set(LANDING_PAGES.map(groupOf))].map((title) 
     a.title || b.title ? 0 : a.targetKb - b.targetKb,
   ),
 }))
+
+/**
+ * Pages worth linking across groups, as pairs: a form and the size page that
+ * covers the same limit, or two forms people fill in for the same purpose.
+ * Each links to the other. relatedLinks stays inside a group, which left
+ * forms without a sibling reachable only from the home page's folded list.
+ */
+const SEE_ALSO: [string, string][] = [
+  ['us-visa-photo-ds160', 'compress-jpg-to-200kb'],
+  ['us-visa-photo-ds160', 'indian-evisa-photo'],
+  ['us-visa-photo-ds160', 'heic-to-jpg-200kb'],
+  ['ircc-document-pdf', 'compress-pdf-to-5mb'],
+  ['ircc-document-pdf', 'compress-pdf-to-2mb'],
+  ['ircc-document-pdf', 'us-visa-photo-ds160'],
+  ['indian-evisa-photo', 'compress-jpg-to-1mb'],
+  ['indian-evisa-passport-pdf', 'compress-pdf-to-300kb'],
+  ['indian-evisa-passport-pdf', 'compress-pdf-to-200kb'],
+  ['rrb-sc-st-certificate-pdf', 'compress-pdf-to-400kb'],
+  ['rrb-sc-st-certificate-pdf', 'compress-pdf-to-500kb'],
+  ['rrb-signature', 'compress-jpg-to-50kb'],
+  ['rrb-signature', 'ibps-signature'],
+  ['ibps-photo', 'sbi-photo'],
+  ['ibps-photo', 'compress-jpg-to-50kb'],
+  ['ibps-signature', 'sbi-signature'],
+  ['ibps-signature', 'compress-jpg-to-20kb'],
+  ['sbi-handwritten-declaration', 'compress-jpg-to-100kb'],
+  ['compress-png-to-100kb', 'compress-jpg-to-100kb'],
+  ['compress-png-to-100kb', 'compress-jpg-to-150kb'],
+  ['compress-png-to-500kb', 'compress-jpg-to-500kb'],
+  ['compress-png-to-500kb', 'compress-jpg-to-300kb'],
+  ['heic-to-jpg-100kb', 'compress-jpg-to-100kb'],
+  ['heic-to-jpg-1mb', 'compress-jpg-to-1mb'],
+]
+
+/** Pages that go with this one and relatedLinks does not list; see SEE_ALSO. */
+export function seeAlso(page?: LandingPage): LandingPage[] {
+  if (!page) return []
+  const listed = relatedLinks(page).pages
+  return SEE_ALSO.filter((pair) => pair.includes(page.slug)).flatMap(([a, b]) => {
+    const other = a === page.slug ? b : a
+    return LANDING_PAGES.filter((p) => p.slug === other && !listed.includes(p))
+  })
+}
 
 /** "the Union Public Service Commission (UPSC)" -> "UPSC", "the X" -> "X". */
 function orgName(org: string): string {

@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-07",
+  "updated": "2026-12-25",
   "pages": [
     {
       "slug": "compress-pdf-to-50kb",
       "kind": "pdf",
       "targetKb": 50,
       "heading": "Compress a PDF to 50 KB",
-      "description": "Shrink a one-page PDF to under 50 KB for strict form uploads like marksheets. Best quality that fits. Free, no sign-up, files deleted minutes after.",
+      "description": "Shrink a one-page PDF to under 50 KB for strict form uploads like marksheets. See what a single scanned page can keep at that size before you upload it.",
       "blurb": "Some portals cap each document at 50 KB. A single page made from text fits easily; a single scanned page usually can too.",
       "guide": {
         "title": "Getting a PDF under 50 KB",
@@ -40,7 +40,7 @@
       "kind": "pdf",
       "targetKb": 100,
       "heading": "Compress a PDF to 100 KB",
-      "description": "Shrink a PDF to under 100 KB for exam, admission and government forms. Best quality that fits. Free, no sign-up, files deleted minutes after.",
+      "description": "Get a PDF under 100 KB for exam, admission and government forms. Pages are never dropped, and you are told plainly if the file cannot go that small.",
       "blurb": "Exam and admission forms often cap certificates and ID scans at 100 KB. Scanned pages are mostly image data, so they usually get there with text still readable.",
       "guide": {
         "title": "Getting a PDF under 100 KB",
@@ -74,7 +74,7 @@
       "kind": "pdf",
       "targetKb": 150,
       "heading": "Compress a PDF to 150 KB",
-      "description": "Shrink a PDF to under 150 KB for scholarship, admission and registration forms. Best quality that fits. Free, no sign-up, files deleted minutes after.",
+      "description": "Bring a PDF under 150 KB for scholarship, admission and registration forms. The gentlest setting that fits is used, so small print stays readable.",
       "blurb": "150 KB is a common cap for certificates and ID proofs on registration portals. Two or three scanned pages usually fit.",
       "guide": {
         "title": "Getting a PDF under 150 KB",
@@ -108,7 +108,7 @@
       "kind": "pdf",
       "targetKb": 200,
       "heading": "Compress a PDF to 200 KB",
-      "description": "Shrink a PDF to under 200 KB for visa, ID and application uploads. Best quality that fits. Free, no sign-up, files deleted minutes after.",
+      "description": "Make a PDF fit under 200 KB for visa, ID and application uploads. Free online tool with tips for keeping passport numbers and dates easy to read.",
       "blurb": "200 KB is a common limit on visa and ID document uploads. A one or two page scan usually fits with room to spare.",
       "guide": {
         "title": "Getting a PDF under 200 KB",
@@ -142,7 +142,7 @@
       "kind": "pdf",
       "targetKb": 300,
       "heading": "Compress a PDF to 300 KB",
-      "description": "Shrink a PDF to under 300 KB for online application portals. Best quality that fits. Free, no sign-up, files deleted minutes after.",
+      "description": "Reduce a PDF to under 300 KB for online application portals. Lossless cleanup comes first, and image quality drops only as far as the limit needs.",
       "blurb": "300 KB leaves enough room for a few scanned pages at a size that is still comfortable to read on screen.",
       "guide": {
         "title": "Getting a PDF under 300 KB",
@@ -176,7 +176,7 @@
       "kind": "pdf",
       "targetKb": 400,
       "heading": "Compress a PDF to 400 KB",
-      "description": "Shrink a PDF to under 400 KB for application and document verification portals. Best quality that fits. Free, no sign-up, files deleted minutes after.",
+      "description": "Fit a PDF under 400 KB for application and document verification portals, with tips on dropping blank pages and checking the small print.",
       "blurb": "400 KB leaves room for several scanned pages at a comfortable resolution, which is what most verification portals need.",
       "guide": {
         "title": "Getting a PDF under 400 KB",
@@ -210,7 +210,7 @@
       "kind": "pdf",
       "targetKb": 500,
       "heading": "Compress a PDF to 500 KB",
-      "description": "Shrink a PDF to under 500 KB for applications, certificates and forms. Best quality that fits. Free, no sign-up, files deleted minutes after.",
+      "description": "Compress certificates, forms and application PDFs to under 500 KB online. No account, no watermark, and text in digitally made PDFs stays sharp.",
       "blurb": "500 KB fits most multi-page scans, like transcripts or a set of certificates, without the pages turning blurry.",
       "guide": {
         "title": "Getting a PDF under 500 KB",
@@ -244,7 +244,7 @@
       "kind": "pdf",
       "targetKb": 1000,
       "heading": "Compress a PDF to 1 MB",
-      "description": "Shrink a PDF to under 1 MB for job applications and resume uploads. Best quality that fits. Free, no sign-up, files deleted minutes after.",
+      "description": "Get a resume or job application PDF under 1 MB. Text in a PDF exported from Word stays sharp, and there is no account to create.",
       "blurb": "Job sites and applicant tracking systems often limit resumes and cover letters to 1 MB. Text-heavy PDFs usually fit without visible change.",
       "guide": {
         "title": "Getting a PDF under 1 MB",
@@ -278,7 +278,7 @@
       "kind": "pdf",
       "targetKb": 2000,
       "heading": "Compress a PDF to 2 MB",
-      "description": "Shrink a PDF to under 2 MB for upload forms and portals. Best quality that fits. Free, no sign-up, files deleted minutes after.",
+      "description": "Shrink a scanned or image-heavy PDF to under 2 MB for upload forms and portals. Tries a lossless cleanup first, so some files get there with no quality loss.",
       "blurb": "2 MB is a common ceiling on upload forms. Photos inside the PDF get resized just enough to fit and no further.",
       "guide": {
         "title": "Getting a PDF under 2 MB",
@@ -312,7 +312,7 @@
       "kind": "pdf",
       "targetKb": 5000,
       "heading": "Compress a PDF to 5 MB",
-      "description": "Shrink a large PDF to under 5 MB for email attachments and portals. Best quality that fits. Free, no sign-up, files deleted minutes after.",
+      "description": "Cut a large PDF down to under 5 MB for email attachments and portals. Works on files up to 50 MB, and shows the size before and after.",
       "blurb": "For big scans and photo-heavy reports that need to go through email or a portal with a 5 MB cap.",
       "guide": {
         "title": "Getting a PDF under 5 MB",
@@ -346,7 +346,7 @@
       "kind": "pdf",
       "targetKb": 10000,
       "heading": "Compress a PDF to 10 MB",
-      "description": "Shrink a large PDF to under 10 MB for email, court filings and grant or tender portals. Best quality that fits. Free, no sign-up, files deleted minutes after.",
+      "description": "Bring a large PDF under 10 MB for email, court filings and grant or tender portals, keeping every page and as much image detail as the limit allows.",
       "blurb": "For long scans, portfolios and reports that need to get under a 10 MB email or portal limit without losing print quality.",
       "guide": {
         "title": "Getting a PDF under 10 MB",
@@ -380,7 +380,7 @@
       "kind": "image",
       "targetKb": 20,
       "heading": "Compress a JPG to 20 KB",
-      "description": "Shrink a signature or photo to under 20 KB for online application forms. Best quality that fits. Free, no sign-up, files deleted minutes after.",
+      "description": "Shrink a signature or small photo to under 20 KB for online application forms, and set the exact pixel size too if your form asks for one.",
       "blurb": "Signature uploads on application forms are often capped at 10 to 20 KB. A signature on a plain background compresses very well.",
       "guide": {
         "title": "Getting a signature or small image under 20 KB",
@@ -414,7 +414,7 @@
       "kind": "image",
       "targetKb": 50,
       "heading": "Compress a JPG to 50 KB",
-      "description": "Shrink a passport-style photo to under 50 KB for application forms. Best quality that fits. Free, no sign-up, files deleted minutes after.",
+      "description": "Compress a passport-style photo to under 50 KB for an application form. Crop it to the size required and keep the face as clear as the limit allows.",
       "blurb": "Photo uploads on application forms are often limited to 50 KB. A phone photo gets resized and re-encoded until it fits.",
       "guide": {
         "title": "Getting a photo under 50 KB",
@@ -448,7 +448,7 @@
       "kind": "image",
       "targetKb": 100,
       "heading": "Compress a JPG to 100 KB",
-      "description": "Shrink a JPG, PNG or phone photo to under 100 KB for a form or portal upload. Best quality that fits. Free, no sign-up, files deleted minutes after.",
+      "description": "Reduce a JPG, PNG or phone photo to under 100 KB for a form or portal upload. It takes one step, and nothing needs installing on your phone.",
       "blurb": "100 KB keeps a photo sharp enough for a profile picture or an ID upload.",
       "guide": {
         "title": "Getting an image under 100 KB",
@@ -482,7 +482,7 @@
       "kind": "image",
       "targetKb": 150,
       "heading": "Compress a JPG to 150 KB",
-      "description": "Shrink a photo to under 150 KB for profile pictures, ID uploads and online forms. Best quality that fits. Free, no sign-up, files deleted minutes after.",
+      "description": "Get a photo under 150 KB for profile pictures, ID uploads and online forms. The tool finds the best quality that fits, so you do not have to guess.",
       "blurb": "150 KB is plenty for a clear profile or ID photo. A phone photo gets resized and re-encoded until it fits.",
       "guide": {
         "title": "Getting a photo under 150 KB",
@@ -516,7 +516,7 @@
       "kind": "image",
       "targetKb": 200,
       "heading": "Compress a JPG to 200 KB",
-      "description": "Shrink a photo or scanned image to under 200 KB for a form, portal or email. Best quality that fits. Free, no sign-up, files deleted minutes after.",
+      "description": "Make a photo or scanned image smaller than 200 KB for a form, portal or email. Free to use, and the file is deleted from the server within minutes.",
       "blurb": "200 KB is enough for a clear photo of a document or a good-quality portrait.",
       "guide": {
         "title": "Getting an image under 200 KB",
@@ -550,7 +550,7 @@
       "kind": "image",
       "targetKb": 300,
       "heading": "Compress a JPG to 300 KB",
-      "description": "Shrink a photo or scanned document image to under 300 KB for application portals. Best quality that fits. Free, no sign-up, files deleted minutes after.",
+      "description": "Shrink a photo or a scanned document image to under 300 KB for application portals while keeping printed text as legible as the limit allows.",
       "blurb": "300 KB is a common cap for document photos on application portals. Text in a photographed page stays readable at this size.",
       "guide": {
         "title": "Getting an image under 300 KB",
@@ -584,7 +584,7 @@
       "kind": "image",
       "targetKb": 500,
       "heading": "Compress a JPG to 500 KB",
-      "description": "Shrink a large phone photo to under 500 KB without it looking compressed. Best quality that fits. Free, no sign-up, files deleted minutes after.",
+      "description": "Take a large phone photo to under 500 KB without it looking compressed. Good for websites, listings and forms that refuse multi-megabyte images.",
       "blurb": "Phone photos are often 3 to 5 MB. At 500 KB they still look good on any screen.",
       "guide": {
         "title": "Getting an image under 500 KB",
@@ -618,7 +618,7 @@
       "kind": "image",
       "targetKb": 1000,
       "heading": "Compress a JPG to 1 MB",
-      "description": "Shrink a high-resolution photo to under 1 MB for listings, portfolios and support forms. Best quality that fits. Free, no sign-up, files deleted minutes after.",
+      "description": "Bring a high-resolution photo under 1 MB for listings, portfolios and support forms. At this size there is room to keep fine detail.",
       "blurb": "Modern phone and camera photos are often 5 MB or more. Under 1 MB they still look sharp full screen.",
       "guide": {
         "title": "Getting a photo under 1 MB",
@@ -653,7 +653,7 @@
       "group": "PNG",
       "targetKb": 100,
       "heading": "Compress a PNG to 100 KB",
-      "description": "Shrink a PNG screenshot, logo or scan to under 100 KB. Best quality that fits. Free, no sign-up, files deleted minutes after.",
+      "description": "Reduce a PNG screenshot, logo or scan to under 100 KB. It stays a PNG with its transparency, or can become a JPG when a PNG will not go that small.",
       "blurb": "PNGs are stored without lossy compression, so screenshots and scans are often ten times bigger than they need to be.",
       "guide": {
         "title": "Getting a PNG under 100 KB",
@@ -688,7 +688,7 @@
       "group": "PNG",
       "targetKb": 500,
       "heading": "Compress a PNG to 500 KB",
-      "description": "Shrink a large PNG, like a screenshot or design export, to under 500 KB. Best quality that fits. Free, no sign-up, files deleted minutes after.",
+      "description": "Shrink a large PNG, such as a screenshot or design export, to under 500 KB. Transparent backgrounds are kept, and so is the PNG format.",
       "blurb": "Design exports and full-screen screenshots saved as PNG are often 3 to 10 MB. Reduced to 256 colours they usually fit under 500 KB, still a PNG and still sharp.",
       "guide": {
         "title": "Getting a PNG under 500 KB",
@@ -723,7 +723,7 @@
       "group": "iPhone photos (HEIC)",
       "targetKb": 10000,
       "heading": "Convert HEIC to JPG",
-      "description": "Convert an iPhone HEIC photo to JPG, and fit it under a size limit if you need one. Free, no sign-up, files deleted minutes after.",
+      "description": "Convert an iPhone HEIC photo to JPG so that any website or Windows PC can open it, and fit it under a size limit at the same time if you need one.",
       "blurb": "iPhones save photos as HEIC. The US visa form (DS-160), UK passport photos and Canadian immigration uploads accept JPEG, not HEIC.",
       "guide": {
         "title": "Turning an iPhone photo into a JPG",
@@ -758,7 +758,7 @@
       "group": "iPhone photos (HEIC)",
       "targetKb": 1000,
       "heading": "Convert HEIC to JPG under 1 MB",
-      "description": "Turn an iPhone HEIC photo into a JPG under 1 MB in one step, ready for any upload form. Free, no sign-up, files deleted minutes after.",
+      "description": "Turn an iPhone HEIC photo into a JPG under 1 MB in one step, instead of converting it in one tool and then compressing it in another.",
       "blurb": "An iPhone photo converted to JPG is often 3 to 6 MB. 1 MB still keeps plenty of detail.",
       "guide": {
         "title": "Getting an iPhone photo under 1 MB as a JPG",
@@ -793,7 +793,7 @@
       "group": "iPhone photos (HEIC)",
       "targetKb": 200,
       "heading": "Convert HEIC to JPG under 200 KB",
-      "description": "Turn an iPhone HEIC photo into a JPG under 200 KB for an application form. Free, no sign-up, files deleted minutes after.",
+      "description": "Turn an iPhone HEIC photo into a JPG under 200 KB for an application form that rejects HEIC files. Works straight from your phone's browser.",
       "blurb": "200 KB is a common limit for photos on visa, exam and job application forms, which usually ask for JPEG.",
       "guide": {
         "title": "An iPhone photo as a JPG under 200 KB",
@@ -828,7 +828,7 @@
       "group": "iPhone photos (HEIC)",
       "targetKb": 100,
       "heading": "Convert HEIC to JPG under 100 KB",
-      "description": "Turn an iPhone HEIC photo into a JPG under 100 KB in one step, for strict photo uploads on forms. Free, no sign-up, files deleted minutes after.",
+      "description": "Convert an iPhone HEIC photo to a JPG under 100 KB for forms with strict photo limits. Conversion and compression happen together in one upload.",
       "blurb": "100 KB is tight for an iPhone photo: converted to JPEG at full size, one is often several megabytes.",
       "guide": {
         "title": "An iPhone photo as a JPG under 100 KB",
@@ -875,7 +875,7 @@
         "240 KB or less"
       ],
       "org": "the U.S. Department of State",
-      "description": "Make your DS-160 visa photo a 600 x 600 pixel JPEG under 240 KB, as the U.S. Department of State requires. Free, no sign-up, files deleted minutes after.",
+      "description": "Make your DS-160 visa photo a 600 x 600 pixel JPEG under 240 KB, as the U.S. Department of State requires. Place the crop yourself, then download.",
       "blurb": "The DS-160 takes a square JPEG, 600 x 600 pixels and no more than 240 KB. A phone photo is several megabytes and the wrong shape, so it gets cropped, resized and compressed in one go.",
       "source": {
         "label": "the U.S. Department of State's photo requirements",
@@ -922,7 +922,7 @@
         "10 KB to 300 KB"
       ],
       "org": "the Government of India",
-      "description": "Compress the scanned bio page of your passport to a PDF under 300 KB for the Indian e-Visa application. Free, no sign-up, files deleted minutes after.",
+      "description": "Compress the scanned bio page of your passport to a PDF under 300 KB for the Indian e-Visa application, keeping your details as readable as the limit allows.",
       "blurb": "The Indian e-Visa asks for the bio page of your passport as a PDF between 10 KB and 300 KB. A scan or phone photo of it is usually far bigger.",
       "source": {
         "label": "the Indian e-Visa site (Instructions for Applicant)",
@@ -975,7 +975,7 @@
         "10 KB to 1 MB"
       ],
       "org": "the Government of India",
-      "description": "Make your Indian e-Visa photo a square JPEG between 10 KB and 1 MB, as the e-Visa application requires. Free, no sign-up, files deleted minutes after.",
+      "description": "Make your Indian e-Visa photo a square JPEG between 10 KB and 1 MB, as the application requires. Crop it here and both limits are checked for you.",
       "blurb": "The Indian e-Visa takes a JPEG photo between 10 KB and 1 MB whose height and width are equal. A phone photo is rarely square, so it is cropped to 1000 x 1000 pixels and compressed to fit.",
       "source": {
         "label": "the Indian e-Visa site (Instructions for Applicant)",
@@ -1077,8 +1077,8 @@
         "20 KB to 50 KB"
       ],
       "org": "IBPS",
-      "description": "Resize your photo to 200 x 230 pixels and 20 KB to 50 KB for IBPS bank exam applications. Free, no sign-up, files deleted minutes after.",
-      "blurb": "IBPS applications ask for a photo of 200 x 230 pixels and between 20 KB and 50 KB. A photo that small often comes out under 20 KB, so it is padded up to the minimum without changing the picture.",
+      "description": "Resize your photo to 200 x 230 pixels and 20 KB to 50 KB for IBPS bank exam applications, including photos the form refuses for being too small.",
+      "blurb": "IBPS turns photos away for being too small as well as too big. This page crops yours to 200 x 230 pixels and lands it between 20 KB and 50 KB.",
       "source": {
         "label": "IBPS guidelines for scanning and uploading documents",
         "url": "https://ibpsreg.ibps.in/crpcsaxvjl25/uploads/loadpdf.php?file=k7m5p+fQ15erzNvW1Mrd4NPSnJp9sc%2FKYaao1bWrpok%3D&t=1LHArOLA2di0yczXwNDa083LmNWypw%3D%3D",
@@ -1088,12 +1088,12 @@
         "title": "Getting an IBPS photo to 200 x 230 and 20 KB to 50 KB",
         "paragraphs": [
           "IBPS guidelines ask for the photograph at 200 x 230 pixels with a file size between 20 KB and 50 KB. The minimum matters too: at 200 x 230 pixels a good-quality JPEG is often only 15 KB or so, and the form turns it away as too small.",
-          "Here the photo is cropped to 200 x 230 where you place the crop box, saved at the best quality under 50 KB, and if that comes out under 20 KB it is padded up to it. The padding is an invisible comment inside the file, so the picture is exactly the same."
+          "Place the crop box and the file is made at the best quality under 50 KB. When that leaves it short of 20 KB, an invisible comment is added to make up the difference, and the picture stays as it was."
         ],
         "tips": [
           "Recent IBPS notifications also ask for a live photo taken during registration, besides this upload. Check the notification for your exam.",
           "Use a recent photo, face centred, on a light background. If your face is off to one side, drag the crop box over it.",
-          "Each recruitment publishes its own notification. If a form states a different size, change it under Change size or pixels before you compress."
+          "The photo and signature have separate upload spaces on the form. Give the two files clear names so they do not get swapped."
         ]
       },
       "faq": [
@@ -1130,8 +1130,8 @@
         "10 KB to 20 KB"
       ],
       "org": "IBPS",
-      "description": "Resize your signature to 140 x 60 pixels and 10 KB to 20 KB for IBPS bank exam applications. Free, no sign-up, files deleted minutes after.",
-      "blurb": "IBPS applications ask for a signature image of 140 x 60 pixels and between 10 KB and 20 KB. An image that small is only a few KB, so it is padded up to the minimum without changing it.",
+      "description": "Get your IBPS signature to 140 x 60 pixels and between 10 KB and 20 KB. Small signatures are brought up to the minimum without changing the image.",
+      "blurb": "A 140 x 60 signature is naturally only a few KB, yet IBPS wants at least 10 KB. This page meets both rules and stays under the 20 KB limit.",
       "source": {
         "label": "IBPS guidelines for scanning and uploading documents",
         "url": "https://ibpsreg.ibps.in/crpcsaxvjl25/uploads/loadpdf.php?file=k7m5p+fQ15erzNvW1Mrd4NPSnJp9sc%2FKYaao1bWrpok%3D&t=1LHArOLA2di0yczXwNDa083LmNWypw%3D%3D",
@@ -1141,12 +1141,12 @@
         "title": "Getting an IBPS signature to 140 x 60 and 10 KB to 20 KB",
         "paragraphs": [
           "IBPS guidelines ask for the signature at 140 x 60 pixels with a file size between 10 KB and 20 KB. A signature at 140 x 60 pixels is a tiny image, usually 3 to 5 KB even at the best quality, which is under the minimum and gets refused.",
-          "Here the signature is cropped to 140 x 60 where you place the crop box, saved at the best quality under 20 KB, and padded up to 10 KB with an invisible comment inside the file. The signature itself is exactly the same."
+          "Mark the signature with the crop box. It is saved at 140 x 60 as clearly as the limit allows, then filled out to 10 KB with a comment that image viewers ignore. That last step alters no pixels."
         ],
         "tips": [
-          "Sign with a black pen on plain white paper, and photograph or scan it in good light.",
-          "Take the photo close around the signature, then drag the crop box so it keeps all of it.",
-          "Each recruitment publishes its own notification. If a form states a different size, change it under Change size or pixels before you compress."
+          "Use black ink on plain white paper and sign the way you will at the exam centre.",
+          "Photograph the paper from directly above in even light. Shadows turn the white background grey.",
+          "The frame is more than twice as wide as it is tall, so sign along one line rather than stacking your names."
         ]
       },
       "faq": [
@@ -1183,8 +1183,8 @@
         "20 KB to 50 KB"
       ],
       "org": "the State Bank of India",
-      "description": "Resize your photo to 200 x 230 pixels and 20 KB to 50 KB for SBI recruitment applications. Free, no sign-up, files deleted minutes after.",
-      "blurb": "SBI applications ask for a photo of 200 x 230 pixels and between 20 KB and 50 KB. A photo that small often comes out under 20 KB, so it is padded up to the minimum without changing the picture.",
+      "description": "Prepare the photo for an SBI recruitment form: 200 x 230 pixels, 20 KB to 50 KB, JPEG. Based on the Junior Associates 2026 notice, linked here.",
+      "blurb": "For SBI recruitment: a recent colour photo at 200 x 230 pixels, 20 KB to 50 KB, as a JPEG. Set the crop and the file size is handled for you.",
       "source": {
         "label": "SBI's Junior Associates 2026 recruitment notice",
         "url": "https://sbi.bank.in/webfiles/uploads/files_2627/08/JA_2026_Detailed_Advt_Eng.pdf",
@@ -1193,13 +1193,13 @@
       "guide": {
         "title": "Getting an SBI photo to 200 x 230 and 20 KB to 50 KB",
         "paragraphs": [
-          "SBI's recruitment notice asks for a recent passport-style colour photo, 200 x 230 pixels preferred, with a file size between 20 KB and 50 KB, as a JPG or JPEG.",
-          "Here the photo is cropped to 200 x 230 where you place the crop box, saved at the best quality under 50 KB, and if that comes out under 20 KB it is padded up to it with an invisible comment inside the file. The picture is exactly the same."
+          "The Junior Associates 2026 notice describes a passport-style colour photo of 4.5 cm x 3.5 cm. It gives 200 x 230 pixels as the preferred size and takes JPG or JPEG files of 20 KB to 50 KB.",
+          "Frame your face with the crop box first. You then get the sharpest version that stays below 50 KB. Plain photos can land below 20 KB, and those are topped up with hidden filler bytes that no viewer shows."
         ],
         "tips": [
           "Use a light, preferably white, background and look straight at the camera. Caps, hats and dark glasses are not accepted.",
           "SBI also asks for a live photo taken with your webcam or phone during the application, besides this upload.",
-          "SBI publishes a notice for each recruitment. If yours states a different size, change it under Change size or pixels before you compress."
+          "Keep the exact photo you upload. SBI wants printed copies of that same picture later in the selection process."
         ]
       },
       "faq": [
@@ -1236,8 +1236,8 @@
         "10 KB to 20 KB"
       ],
       "org": "the State Bank of India",
-      "description": "Resize your signature to 140 x 60 pixels and 10 KB to 20 KB for SBI recruitment applications. Free, no sign-up, files deleted minutes after.",
-      "blurb": "SBI applications ask for a signature of 140 x 60 pixels and between 10 KB and 20 KB. An image that small is only a few KB, so it is padded up to the minimum without changing it.",
+      "description": "Prepare your signature for an SBI recruitment form: 140 x 60 pixels, 10 KB to 20 KB, black ink. Includes the reasons SBI gives for rejecting one.",
+      "blurb": "SBI asks for your signature in black ink at 140 x 60 pixels, 10 KB to 20 KB. Crop it here and the file comes out inside that range.",
       "source": {
         "label": "SBI's Junior Associates 2026 recruitment notice",
         "url": "https://sbi.bank.in/webfiles/uploads/files_2627/08/JA_2026_Detailed_Advt_Eng.pdf",
@@ -1246,13 +1246,13 @@
       "guide": {
         "title": "Getting an SBI signature to 140 x 60 and 10 KB to 20 KB",
         "paragraphs": [
-          "SBI's recruitment notice asks for your signature in black ink on white paper, 140 x 60 pixels preferred, with a file size between 10 KB and 20 KB.",
-          "A signature at 140 x 60 pixels is usually 3 to 5 KB even at the best quality, which is under the minimum. Here it is cropped where you place the crop box, saved at the best quality under 20 KB and padded up to 10 KB with an invisible comment inside the file."
+          "The recruitment notice prefers 140 x 60 pixels for the signature and sets both a floor of 10 KB and a ceiling of 20 KB. A phone photo misses on each count: far too many pixels, and megabytes instead of kilobytes.",
+          "Once cropped, a signature shrinks to about 3 to 5 KB. The image is left at its best quality and unused bytes are added behind it until the file reaches 10 KB, so the strokes are not degraded."
         ],
         "tips": [
-          "Sign with a black pen on plain white paper, and photograph or scan it in good light.",
-          "Take the photo close around the signature, then drag the crop box so it keeps all of it.",
-          "SBI publishes a notice for each recruitment. If yours states a different size, change it under Change size or pixels before you compress."
+          "Fill the crop box with the signature. The result is only 60 pixels tall, so wide empty margins leave the strokes too thin to read.",
+          "Look at the uploaded signature on the form itself before submitting. It has to be clearly visible there.",
+          "Rules can differ between SBI recruitments. Compare your own notice with the numbers above, and edit them under Change size or pixels if they differ."
         ]
       },
       "faq": [
@@ -1289,7 +1289,7 @@
         "20 KB to 50 KB"
       ],
       "org": "the State Bank of India",
-      "description": "Resize your left thumb impression to 240 x 240 pixels and 20 KB to 50 KB for SBI recruitment applications. Free, no sign-up, files deleted minutes after.",
+      "description": "Resize your left thumb impression to 240 x 240 pixels and 20 KB to 50 KB for SBI recruitment, with advice on avoiding a smudged print.",
       "blurb": "SBI applications ask for a left thumb impression of 240 x 240 pixels and between 20 KB and 50 KB. It is cropped square, compressed, and padded up to 20 KB if it comes out smaller.",
       "source": {
         "label": "SBI's Junior Associates 2026 recruitment notice",
@@ -1342,7 +1342,7 @@
         "50 KB to 100 KB"
       ],
       "org": "the State Bank of India",
-      "description": "Resize your handwritten declaration to 800 x 400 pixels and 50 KB to 100 KB for SBI recruitment applications. Free, no sign-up, files deleted minutes after.",
+      "description": "Crop your handwritten declaration to 800 x 400 pixels and 50 KB to 100 KB for SBI recruitment, saved as the JPEG that the form asks for.",
       "blurb": "SBI applications ask for the handwritten declaration as an image of 800 x 400 pixels and between 50 KB and 100 KB. It is cropped, compressed, and padded up to 50 KB if it comes out smaller.",
       "source": {
         "label": "SBI's Junior Associates 2026 recruitment notice",
@@ -1395,7 +1395,7 @@
         "30 KB to 49 KB"
       ],
       "org": "the Railway Recruitment Boards",
-      "description": "Resize your signature to 30 KB to 49 KB for Railway Recruitment Board applications (CEN 09/2025). Free, no sign-up, files deleted minutes after.",
+      "description": "Get your signature to between 30 KB and 49 KB for Railway Recruitment Board applications (CEN 09/2025), a range most small signature files miss.",
       "blurb": "RRB's CEN 09/2025 asks for a signature JPEG between 30 KB and 49 KB, at least 140 x 60 pixels. A clean signature is far smaller than 30 KB, so it is padded up to the minimum without changing it.",
       "source": {
         "label": "RRB Centralised Employment Notification 09/2025",
@@ -1442,7 +1442,7 @@
         "Under 400 KB"
       ],
       "org": "the Railway Recruitment Boards",
-      "description": "Compress your SC/ST certificate to a PDF under 400 KB for the RRB free travel pass (CEN 09/2025). Free, no sign-up, files deleted minutes after.",
+      "description": "Compress your SC/ST certificate to a PDF under 400 KB for the free travel pass on RRB applications (CEN 09/2025). Works from a scan or a photo saved as PDF.",
       "blurb": "RRB's CEN 09/2025 asks SC/ST candidates who want the free travel pass to upload their certificate as a PDF under 400 KB. A scan is often bigger, so it is compressed until it fits.",
       "source": {
         "label": "RRB Centralised Employment Notification 09/2025",
@@ -2960,7 +2960,7 @@
         "4 MB or less"
       ],
       "org": "Immigration, Refugees and Citizenship Canada (IRCC)",
-      "description": "Compress a scanned document to a PDF under 4 MB for IRCC portals: PR, citizenship and asylum uploads. Free, no sign-up, files deleted minutes after.",
+      "description": "Compress a scanned document to a PDF under 4 MB for IRCC uploads: permanent residence, citizenship and asylum. Every page of the original is kept.",
       "blurb": "Most IRCC accounts take files up to 4 MB, and the IRCC Portal up to 5 MB. A PDF under 4 MB uploads to any of them. Multi-page scans are usually far bigger.",
       "source": {
         "label": "the IRCC Help Centre's file size limits",
