@@ -97,6 +97,62 @@ PDF_RUNGS: list[dict] = [
 ]
 
 
+# The ladder's dpi are for a sheet of paper. Phone apps that turn a photo into
+# a PDF often make the page as big as the photo, one point per pixel: 3000 x
+# 4000 points, over a metre wide. At that size the whole photo is only 72 dpi,
+# most rungs change nothing, and one photo stops near 490 KB where the same
+# photo on an A4 page reaches 40. So on a page past A3 the dpi are counted as
+# if it were printed on A4.
+A4_LONG_SIDE = 842
+LARGEST_PAPER = 1250
+"""Points: A3's long side is 1191. Up to here a page is taken at its word."""
+
+
+def page_fit(src: Path | str) -> tuple[float, float]:
+    """(scale, detail) for a PDF's pictures; (1, 1) for ordinary paper.
+
+    `scale` turns the ladder's dpi into dpi on the page as stored. `detail` is
+    how much finer than 300 dpi the ladder has to start so that a large page
+    (a real poster) still gets the gentle settings it had before.
+
+    One setting covers the whole document, so the smallest page holding a
+    picture decides: an A4 scan next to an oversized page must not be reduced
+    by the oversized page's scale.
+    """
+    longest: list[float] = []
+    native = 0.0
+    try:
+        with pikepdf.open(src) as pdf:
+            for page in pdf.pages:
+                images = list(page.get_images().values())
+                if not images:
+                    # Pictures nested in a form are not listed; the page may
+                    # hold one, so it counts when it has any form.
+                    if not any(
+                        x.get("/Subtype") == "/Form"
+                        for x in (page.get("/Resources") or {}).get("/XObject", {}).values()
+                    ):
+                        continue
+                x0, y0, x1, y1 = (float(v) for v in page.mediabox)
+                side = max(abs(x1 - x0), abs(y1 - y0))
+                if side <= LARGEST_PAPER:
+                    return 1.0, 1.0
+                longest.append(side)
+                if len(images) == 1:
+                    im = images[0].stream_dict
+                    pixels = max(int(im.get("/Width", 0)), int(im.get("/Height", 0)))
+                    native = max(native, pixels * 72 / side)
+                else:
+                    # Several pictures: how large each is drawn is unknown.
+                    native = 300.0
+    except Exception:
+        return 1.0, 1.0
+    if not longest:
+        return 1.0, 1.0
+    scale = A4_LONG_SIDE / min(longest)
+    return scale, max(1.0, min(native, 300.0) / scale / 300)
+
+
 def lossless_pass(src: Path | str, dst: Path | str, strip_metadata: bool = True) -> int:
     """Structure-only shrink: object streams, stream recompression, unreferenced-resource removal."""
     src, dst = Path(src), Path(dst)
@@ -127,6 +183,20 @@ class PdfStrategy:
     # production scans. Only seeds the search's first guess; see engine.
     typical_log_step = 0.21
 
+    def __init__(self, src: Path | str | None = None):
+        self.scale, detail = page_fit(src) if src is not None else (1.0, 1.0)
+        if detail > 1:
+            # Stretch the gentle end and leave the harshest rung where it is.
+            last = len(PDF_RUNGS) - 1
+            self.rungs = [
+                {
+                    **rung,
+                    "color_dpi": round(rung["color_dpi"] * detail ** (1 - i / last)),
+                    "mono_dpi": round(rung["mono_dpi"] * detail ** (1 - i / last)),
+                }
+                for i, rung in enumerate(PDF_RUNGS)
+            ]
+
     def probe(self, src: Path) -> Probe:
         warnings: list[str] = []
         with pikepdf.open(src) as pdf:
@@ -150,6 +220,12 @@ class PdfStrategy:
         return lossless_pass(src, dst, strip_metadata)
 
     def render(self, src: Path, dst: Path, rung: dict, *, timeout: int) -> int:
+        if self.scale != 1:
+            rung = {
+                **rung,
+                "color_dpi": max(1, round(rung["color_dpi"] * self.scale)),
+                "mono_dpi": max(1, round(rung["mono_dpi"] * self.scale)),
+            }
         return run_gs(src, dst, **rung, timeout=timeout)
 
     def validate(self, out: Path, probe: Probe) -> bool:
@@ -1445,7 +1521,7 @@ def detect_strategy(
     src = Path(src)
     suffix = src.suffix.lower()
     if suffix in PDF_SUFFIXES:
-        return PdfStrategy()
+        return PdfStrategy(src)
     if suffix in GIF_SUFFIXES:
         return GifStrategy(resize, fit, focus)
     if suffix in IMAGE_SUFFIXES:
@@ -1456,7 +1532,7 @@ def detect_strategy(
     with src.open("rb") as f:
         head = f.read(12)
     if head.startswith(b"%PDF"):
-        return PdfStrategy()
+        return PdfStrategy(src)
     if head.startswith((b"GIF87a", b"GIF89a")):
         return GifStrategy(resize, fit, focus)
     return ImageStrategy(resize, fit, focus, keep_format)

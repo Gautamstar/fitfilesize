@@ -79,6 +79,7 @@ interface JobInfo {
   originalBytes: number
   /** "2.4 MB, 3 pages" or "2.4 MB, 3000 x 2000", built once at upload. */
   meta: string
+  pages: number
   floor: number
 }
 
@@ -288,6 +289,7 @@ function App({ path }: AppProps) {
           own?.width ?? up.width,
           own?.height ?? up.height,
         ),
+        pages: up.pages,
         floor: an.floor_estimate,
       })
       setPreview(up.kind === 'image' ? URL.createObjectURL(file) : null)
@@ -470,6 +472,7 @@ function App({ path }: AppProps) {
             resize={job.kind === 'image' ? resize : null}
             minBytes={minBytes}
             keepFormat={keepFormat}
+            pages={job.pages}
             formName={
               form && landing && targetBytes === pageTargetBytes(landing) ? form.name : null
             }
